@@ -39,8 +39,9 @@ jobs:
         with:
           path: design-preview/dist
   deploy:
+    if: github.ref == 'refs/heads/design/concepts-review'
     environment:
-      name: github-pages
+      name: design-preview
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
