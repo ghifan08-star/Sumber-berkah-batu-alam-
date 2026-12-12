@@ -28,9 +28,12 @@ jobs:
         run: npx vite build design-preview --base=/Sumber-berkah-batu-alam-/
       - name: Include original imagery and review pages
         run: |
+          set -euxo pipefail
+          pwd
+          ls -ld dist design-preview public/logo
           cp design-preview/concept-*.html dist/
           cp design-preview/*.jpg design-preview/*.png dist/
-          cp -a public/logo dist/logo
+          cp -R public/logo dist/logo
           touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
