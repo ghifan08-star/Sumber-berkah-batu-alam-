@@ -28,8 +28,15 @@ interface CartItem extends Product {
 
 export default function App() {
   const [cart, setCart] = useState<CartItem[]>(() => {
-    const saved = localStorage.getItem('sbba_cart');
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const saved = JSON.parse(localStorage.getItem('sbba_cart') || '[]');
+      if (!Array.isArray(saved)) return [];
+      return saved.flatMap(item => {
+        const product = productsData.find(p => p.id === item?.id);
+        return product && Number.isInteger(item.quantity) && item.quantity > 0
+          ? [{ ...product, quantity: Math.min(item.quantity, 9999) }] : [];
+      });
+    } catch { return []; }
   });
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -44,7 +51,7 @@ export default function App() {
 
   // Persistence
   useEffect(() => {
-    localStorage.setItem('sbba_cart', JSON.stringify(cart));
+    try { localStorage.setItem('sbba_cart', JSON.stringify(cart)); } catch { /* Browser storage may be unavailable. */ }
   }, [cart]);
 
   // Scroll effects
@@ -65,9 +72,9 @@ export default function App() {
   // AOS Initialization
   useEffect(() => {
     AOS.init({
-      duration: 1000,
-      once: false,
-      mirror: true,
+      duration: 500,
+      once: true,
+      disable: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     });
   }, []);
 
@@ -75,9 +82,9 @@ export default function App() {
   const filteredProducts = useMemo(() => {
     return productsData
       .filter(p => {
-        const matchesFilter = currentFilter === 'Best Seller'
+        const matchesFilter = currentFilter === 'Semua' || (currentFilter === 'Best Seller'
           ? p.bestSeller === true
-          : p.category === currentFilter;
+          : p.category === currentFilter);
         const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
         return matchesFilter && matchesSearch;
       })
@@ -148,8 +155,7 @@ export default function App() {
 
     const waUrl = `https://wa.me/6285364551484?text=${encodeURIComponent(message)}`;
 
-    setCart([]);
-    window.open(waUrl, '_blank');
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
     setIsCartOpen(false);
   };
 
@@ -368,7 +374,7 @@ export default function App() {
             {/* Filter & Search */}
             <div className="flex flex-col md:flex-row gap-6 justify-center items-center mt-12">
               <div className="flex flex-wrap justify-center bg-white p-1.5 rounded-3xl border border-gray-100 shadow-sm gap-1">
-                {['Best Seller', 'Wallcladding', 'Batu Dinding', 'Batu Lantai', 'Koral & Taman', 'Marmer Dll'].map((cat) => (
+                {['Semua', 'Best Seller', 'Wallcladding', 'Batu Dinding', 'Batu Lantai', 'Koral & Taman', 'Marmer Dll'].map((cat) => (
                   <button
                     key={cat}
                     onClick={() => {
@@ -389,7 +395,8 @@ export default function App() {
                   type="text"
                   placeholder="Cari produk..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label="Cari produk di seluruh katalog"
+                  onChange={(e) => { setSearchQuery(e.target.value); setCurrentFilter('Semua'); setDisplayCount(16); }}
                   className="w-full pl-12 pr-6 py-3.5 rounded-full bg-white border border-gray-100 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20 transition-all"
                 />
                 <Search className="h-5 w-5 absolute left-5 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -397,9 +404,10 @@ export default function App() {
             </div>
           </div>
 
+          {filteredProducts.length === 0 && <p role="status" className="py-12 text-center text-gray-500">Produk belum ditemukan. Coba nama lain atau pilih kategori Semua.</p>}
           <motion.div
             layout
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"
+            className="product-grid grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8"
           >
             <AnimatePresence mode="popLayout">
               {displayedProducts.map((p) => (
@@ -411,9 +419,13 @@ export default function App() {
                   exit={{ opacity: 0, scale: 0.9 }}
                   className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all group cursor-pointer border border-gray-50"
                   onClick={() => setSelectedProduct(p)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Lihat ${p.name}`}
+                  onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setSelectedProduct(p); } }}
                 >
                   <div className="relative overflow-hidden h-64">
-                    <img src={p.image} alt={p.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                    <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                     {p.bestSeller && (
                       <span className="absolute top-4 left-4 bg-[#D4AF37] text-white text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wider shadow-lg">
                         Best Seller
@@ -944,6 +956,12 @@ export default function App() {
       </AnimatePresence >
 
       {/* Floating WA */}
+      {!isCartOpen && !selectedProduct && !lightbox && <div className="mobile-dock" role="navigation" aria-label="Navigasi utama HP">
+        <a href="#beranda"><MapPin size={20} /><span>Beranda</span></a>
+        <a href="#katalog"><Search size={20} /><span>Katalog</span></a>
+        <button onClick={() => setIsCartOpen(true)}><ShoppingCart size={20} /><span>Keranjang{cartCount > 0 ? ` (${cartCount})` : ''}</span></button>
+        <a href="https://wa.me/6285364551484" target="_blank" rel="noopener noreferrer"><Phone size={20} /><span>Hubungi</span></a>
+      </div>}
       <motion.a
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
