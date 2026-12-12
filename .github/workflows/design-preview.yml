@@ -30,14 +30,14 @@ jobs:
         run: |
           set -euxo pipefail
           pwd
-          ls -ld dist design-preview public/logo
-          cp design-preview/concept-*.html dist/
-          cp design-preview/*.jpg design-preview/*.png dist/
-          cp -R public/logo dist/logo
-          touch dist/.nojekyll
+          ls -ld design-preview/dist design-preview public/logo
+          cp design-preview/concept-*.html design-preview/dist/
+          cp design-preview/*.jpg design-preview/*.png design-preview/dist/
+          cp -R public/logo design-preview/dist/logo
+          touch design-preview/dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: design-preview/dist
   deploy:
     environment:
       name: github-pages
