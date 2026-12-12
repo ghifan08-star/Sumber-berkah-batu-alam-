@@ -358,14 +358,14 @@ export default function App() {
       </section>
 
       {/* Tentang Kami */}
-      <section id="tentang" className="about-bridge py-24 px-4 overflow-hidden bg-white">
+      <section id="tentang" className="about-bridge py-24 px-4 bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-2 gap-16 items-center">
             <motion.div
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="relative"
+              className="about-bridge-photo relative"
             >
               <div className="absolute -top-10 -left-10 w-64 h-64 bg-[#D4AF37]/10 rounded-full blur-3xl"></div>
               <img src={asset('/logo/produk/gallery/sumber-berkah-batu-alam-gallery6.jpg')} alt="Tentang Kami" className="rounded-2xl shadow-2xl relative z-10" />
@@ -777,7 +777,10 @@ export default function App() {
                 animate={{ x: 0 }}
                 exit={{ x: '100%' }}
                 transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                className="fixed top-0 right-0 w-full max-w-md h-full bg-white z-[70] shadow-2xl flex flex-col cart-panel"
+                className={`fixed top-0 right-0 w-full max-w-md h-full bg-white z-[70] shadow-2xl flex flex-col cart-panel ${cart.length === 0 ? 'is-empty' : ''}`}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Keranjang Belanja"
               >
                 <div className="p-6 border-b border-gray-100 flex justify-between items-center">
                   <h2 className="text-xl font-bold">Keranjang Belanja</h2>
