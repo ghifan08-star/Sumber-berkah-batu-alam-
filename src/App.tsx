@@ -246,10 +246,10 @@ export default function App() {
       {/* Navbar */}
       <nav aria-label="Navigasi utama" className={`site-top-nav fixed z-50 transition-all duration-300 ${isScrolled ? 'is-scrolled' : ''}`}>
         <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8 w-full">
-          <div className={`flex justify-between items-center transition-all duration-300 transform-gpu ${isScrolled ? 'h-14 md:h-16' : 'h-20 md:h-24'}`}>
+          <div className={`flex justify-between items-center transition-all duration-300 transform-gpu ${isScrolled ? 'h-12 md:h-14' : 'h-20 md:h-24'}`}>
             <div className="flex items-center">
               <a href="#beranda" className="flex items-center gap-2 md:gap-3 group">
-                <div className="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center transition-transform group-hover:scale-110">
+                <div className={`${isScrolled ? 'w-9 h-9 md:w-10 md:h-10' : 'w-10 h-10 md:w-12 md:h-12'} flex items-center justify-center transition-all group-hover:scale-110`}>
                   <img
                     src={asset('/logo/Logo Sumber Berkah Batu Alam.webp')}
                     alt="Logo Sumber Berkah Batu Alam"
@@ -360,7 +360,7 @@ export default function App() {
       {/* Tentang Kami */}
       <section id="tentang" className="about-bridge py-24 px-4 bg-white">
         <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-16 items-center">
+          <div className="about-layout grid md:grid-cols-2 gap-16 items-center">
             <motion.div
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
