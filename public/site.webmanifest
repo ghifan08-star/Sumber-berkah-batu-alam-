@@ -1,0 +1,13 @@
+{
+  "name": "Sumber Berkah Batu Alam",
+  "short_name": "Sumber Berkah",
+  "description": "Katalog batu alam Sumber Berkah",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f3ed",
+  "theme_color": "#243b32",
+  "icons": [
+    { "src": "/logo/Logo Sumber Berkah Batu Alam.png", "sizes": "any", "type": "image/png", "purpose": "any" }
+  ]
+}
