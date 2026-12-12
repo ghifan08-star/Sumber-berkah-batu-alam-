@@ -516,18 +516,7 @@ export default function App() {
                         Best Seller
                       </span>
                     )}
-                    <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      {numericPrice(p) ? <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          addToCart(p);
-                        }}
-                        className="bg-white text-[#1A1A1A] px-6 py-2.5 rounded-full font-bold transform translate-y-4 group-hover:translate-y-0 transition-transform hover:bg-[#D4AF37] hover:text-white shadow-xl flex items-center gap-2 mx-auto"
-                      >
-                        <ShoppingCart size={18} />
-                        Tambah ke Keranjang
-                      </button> : <span className="bg-white rounded-full px-5 py-2 text-sm font-bold">Tanya harga di detail</span>}
-                    </div>
+
                   </div>
                   <div className="shop-card-info">
                     <p className="text-[10px] text-[#D4AF37] font-black uppercase tracking-widest mb-2">{p.category}</p>
@@ -536,6 +525,9 @@ export default function App() {
                       {displayPrice(p)}
                       {numericPrice(p) && <span className="text-xs font-sans text-gray-400 font-normal ml-1">/{unit(p)}</span>}
                     </p>
+                    <button className="card-cart-button" aria-label={numericPrice(p) ? `Tambah ${p.name} ke keranjang` : `Tanya harga ${p.name}`} onClick={e => { e.stopPropagation(); if (numericPrice(p)) addToCart(p); else setSelectedProduct(p); }}>
+                      <ShoppingCart size={16} aria-hidden="true" /><span>{numericPrice(p) ? 'Tambah ke keranjang' : 'Tanya harga'}</span>
+                    </button>
                     <button className="compare-pick" aria-pressed={compareIds.includes(p.id)} onClick={e => { e.stopPropagation(); toggleCompare(p.id); }}>{compareIds.includes(p.id) ? '✓ Dipilih' : '+ Bandingkan'}</button>
                   </div>
                 </motion.div>
@@ -543,7 +535,7 @@ export default function App() {
             </AnimatePresence>
           </motion.div>
 
-          {compareIds.length > 0 && <div className="compare-tray"><span>{compareIds.length}/3 produk dipilih</span><button disabled={compareIds.length < 2} onClick={() => setCompareOpen(true)}>Bandingkan</button><button onClick={() => setCompareIds([])}>Reset</button></div>}
+
           {displayCount < filteredProducts.length && (
             <div className="text-center mt-16">
               <button
@@ -735,6 +727,12 @@ export default function App() {
       </section>
 
       </main>
+      {compareIds.length > 0 && !isCartOpen && !selectedProduct && !lightbox && !compareOpen && !zoomProduct && <div className="compare-tray" role="region" aria-label="Pilihan perbandingan">
+        <span aria-live="polite">{compareIds.length}/3 produk<span className="compare-tray-hint">{compareIds.length < 2 ? 'Pilih 1 lagi' : 'Siap dibandingkan'}</span></span>
+        <button disabled={compareIds.length < 2} onClick={() => setCompareOpen(true)}>Bandingkan</button>
+        <button className="compare-reset" aria-label="Hapus semua pilihan perbandingan" onClick={() => setCompareIds([])}>Reset</button>
+      </div>}
+
 
       {/* Footer */}
       < footer className="bg-[#1A1A1A] text-white pt-24 pb-12 px-4" >
@@ -829,6 +827,7 @@ export default function App() {
                   <h2 className="text-xl font-bold">Keranjang Belanja</h2>
                   <button
                     onClick={() => setIsCartOpen(false)}
+                    aria-label="Tutup keranjang"
                     className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                   >
                     <X size={24} />
