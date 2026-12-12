@@ -40,7 +40,7 @@ export default function App() {
   });
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [currentFilter, setCurrentFilter] = useState('Best Seller');
+  const [currentFilter, setCurrentFilter] = useState('Semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [displayCount, setDisplayCount] = useState(16);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -61,7 +61,7 @@ export default function App() {
 
       const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
       const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      const scrolled = (winScroll / height) * 100;
+    const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
       setScrollProgress(scrolled);
     };
 
@@ -160,7 +160,7 @@ export default function App() {
   };
 
   return (
-    <div className="bg-[#F9F9F9] text-[#1A1A1A] font-sans selection:bg-[#D4AF37] selection:text-white">
+    <div className="storefront bg-[#F9F9F9] text-[#1A1A1A] font-sans selection:bg-[#D4AF37] selection:text-white">
       {/* Scroll Progress */}
       <div
         className="fixed top-0 left-0 h-1 bg-[#D4AF37] z-[60] transition-all duration-100"
@@ -168,7 +168,7 @@ export default function App() {
       />
 
       {/* Navbar */}
-      <nav className={`fixed top-0 left-0 right-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-lg' : 'bg-transparent'}`}>
+      <nav aria-label="Navigasi utama" className={`site-nav fixed top-0 left-0 right-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-lg' : 'bg-transparent'}`}>
         <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8 w-full">
           <div className={`flex justify-between items-center transition-all duration-300 transform-gpu ${isScrolled ? 'h-16 md:h-20' : 'h-20 md:h-24'}`}>
             <div className="flex items-center">
@@ -201,6 +201,7 @@ export default function App() {
 
             <div className="flex items-center gap-2 md:gap-4">
               <button
+                aria-label="Buka keranjang"
                 onClick={() => setIsCartOpen(true)}
                 className={`relative p-3 rounded-xl backdrop-blur-md border transition-all group flex items-center justify-center ${isScrolled
                   ? 'bg-black/5 border-black/5 text-[#1A1A1A] hover:bg-[#D4AF37] hover:text-white'
@@ -222,6 +223,8 @@ export default function App() {
                 </AnimatePresence>
               </button>
               <button
+                aria-label={isMobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
+                aria-expanded={isMobileMenuOpen}
                 className={`md:hidden p-2 transition-colors ${isScrolled ? 'text-[#1A1A1A]' : 'text-white'}`}
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               >
@@ -238,7 +241,7 @@ export default function App() {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="absolute top-full right-6 w-48 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden md:hidden"
+              className="mobile-menu absolute top-full right-6 w-48 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden md:hidden"
             >
               {['Beranda', 'Tentang', 'Katalog', 'Galeri', 'Artikel', 'Lokasi'].map((item) => (
                 <a
@@ -256,7 +259,7 @@ export default function App() {
       </nav>
 
       {/* Hero Section */}
-      <section id="beranda" data-aos="fade-up" className="relative h-screen flex items-center justify-center px-4 overflow-hidden">
+      <section id="beranda" className="relative h-screen flex items-center justify-center px-4 overflow-hidden">
         <div className="absolute inset-0 bg-[url('/logo/sumber-berkah-batu-alam.webp')] bg-cover bg-center">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"></div>
         </div>
@@ -305,7 +308,7 @@ export default function App() {
       </section>
 
       {/* Tentang Kami */}
-      <section id="tentang" data-aos="fade-right" className="py-24 px-4 overflow-hidden bg-white">
+      <section id="tentang" className="py-24 px-4 overflow-hidden bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-2 gap-16 items-center">
             <motion.div
@@ -315,7 +318,7 @@ export default function App() {
               className="relative"
             >
               <div className="absolute -top-10 -left-10 w-64 h-64 bg-[#D4AF37]/10 rounded-full blur-3xl"></div>
-              <img src="/logo/produk/gallery/sumber-berkah-batu-alam-gallery6.jpg" alt="Tentang Kami" className="rounded-2xl shadow-2xl relative z-10" />
+              <img src="/logo/produk/gallery/sumber-berkah-batu-alam-gallery6.jpg" alt="Contoh pemasangan batu alam Sumber Berkah" loading="lazy" className="rounded-2xl shadow-2xl relative z-10" />
               <div className="absolute -bottom-6 -right-6 bg-white p-8 rounded-xl shadow-xl z-20 hidden md:block border border-gray-50">
                 <p className="text-4xl font-serif font-bold text-[#D4AF37]">15+</p>
                 <p className="text-xs uppercase tracking-widest font-bold text-gray-400">Tahun Pengalaman</p>
@@ -350,7 +353,7 @@ export default function App() {
       </section>
 
       {/* Katalog Produk */}
-      <section id="katalog" data-aos="fade-left" className="py-24 bg-[#F9F9F9] px-4">
+      <section id="katalog" className="py-24 bg-[#F9F9F9] px-4">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <motion.h4
@@ -371,6 +374,7 @@ export default function App() {
               Katalog Batu Alam
             </motion.h2>
 
+            <p className="catalog-intro">Temukan material dan tekstur yang pas untuk ruang Anda. Jelajahi semua pilihan, lalu tanyakan ukuran dan kebutuhan proyek kepada tim kami.</p>
             {/* Filter & Search */}
             <div className="flex flex-col md:flex-row gap-6 justify-center items-center mt-12">
               <div className="flex flex-wrap justify-center bg-white p-1.5 rounded-3xl border border-gray-100 shadow-sm gap-1">
@@ -502,7 +506,7 @@ export default function App() {
             </motion.p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 auto-rows-[200px] md:auto-rows-[250px]">
+          <div className="gallery-grid-modern grid grid-cols-2 md:grid-cols-4 gap-4 auto-rows-[200px] md:auto-rows-[250px]">
             {[
               { id: 1, title: 'Luxury Terrace', desc: 'Palimanan & Candi', span: 'col-span-2', img: '/logo/produk/gallery/sumber-berkah-batu-alam-gallery2.jpg' },
               { id: 2, title: 'Modern Minimalist', desc: 'Palimanan & Candi', span: 'col-span-2', img: '/logo/produk/gallery/sumber-berkah-batu-alam-gallery1.jpg' },
@@ -520,9 +524,13 @@ export default function App() {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 className={`relative group overflow-hidden rounded-2xl cursor-pointer ${item.span}`}
+                role="button"
+                tabIndex={0}
+                aria-label={`Lihat galeri ${item.title}`}
+                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setLightbox({ image: item.img, title: item.title, desc: item.desc }); } }}
                 onClick={() => setLightbox({ image: item.img, title: item.title, desc: item.desc })}
               >
-                <img src={item.img} alt={item.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                <img src={item.img} alt={item.title} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <div className="text-center text-white p-6 transform translate-y-4 group-hover:translate-y-0 transition-transform">
                     <h4 className="font-bold text-xl mb-1">{item.title}</h4>
@@ -564,7 +572,7 @@ export default function App() {
                   className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all h-full"
                 >
                   <div className="overflow-hidden h-64">
-                    <img src={art.img} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                    <img src={art.img} alt={art.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                   </div>
                   <div className="p-8">
                     <p className="text-[#D4AF37] text-[10px] font-black uppercase tracking-widest mb-4">{art.cat}</p>
@@ -582,7 +590,7 @@ export default function App() {
       </section >
 
       {/* Lokasi Cabang */}
-      <section id="lokasi" data-aos="zoom-in" className="py-24 px-4 bg-white">
+      <section id="lokasi" className="py-24 px-4 bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h4 className="text-[#D4AF37] uppercase tracking-widest font-bold mb-4">Kunjungi Kami</h4>
@@ -655,19 +663,7 @@ export default function App() {
                 </span>
               </a>
               <p className="text-gray-400 text-sm leading-relaxed mb-8">Penyedia batu alam berkualitas tinggi untuk kebutuhan konstruksi dan dekorasi hunian Anda sejak 2010.</p>
-              <div className="flex gap-4">
-                <a href="#" className="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-[#D4AF37] transition-colors">
-                  <Facebook size={18} />
-                </a>
-                <a href="#" className="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-[#D4AF37] transition-colors">
-                  <Instagram size={18} />
-                </a>
-                <a href="#" className="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-[#D4AF37] transition-colors">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
-                  </svg>
-                </a>
-              </div>
+              <a href="https://wa.me/6285364551484" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-[#d6be88]">Konsultasi lewat WhatsApp <ArrowRight size={16} /></a>
             </div>
             <div>
               <h4 className="font-bold mb-6 uppercase tracking-widest text-xs">Navigasi</h4>
@@ -704,17 +700,14 @@ export default function App() {
                 </li>
                 <li className="flex items-start gap-3">
                   <Mail size={18} className="text-[#D4AF37] shrink-0" />
-                  info@sumberberkah.com
+                  <a href="mailto:info@sumberberkah.com">info@sumberberkah.com</a>
                 </li>
               </ul>
             </div>
           </div>
           <div className="border-t border-white/5 pt-12 flex flex-col md:flex-row justify-between items-center gap-6">
             <p className="text-gray-500 text-[10px] uppercase tracking-widest text-center md:text-left">© 2026 Sumber Berkah Batu Alam. All Rights Reserved.</p>
-            <div className="flex gap-8 text-[10px] uppercase tracking-widest text-gray-500">
-              <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-              <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
-            </div>
+            <a href="#beranda" className="text-xs text-[#d6be88]">Kembali ke atas ↑</a>
           </div>
         </div>
       </footer >
@@ -732,6 +725,7 @@ export default function App() {
                 className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60]"
               />
               <motion.aside
+                aria-label="Keranjang belanja"
                 initial={{ x: '100%' }}
                 animate={{ x: 0 }}
                 exit={{ x: '100%' }}
@@ -758,7 +752,7 @@ export default function App() {
                     cart.map(item => (
                       <div key={item.id} className="flex items-center gap-4 group">
                         <div className="w-20 h-20 shrink-0 overflow-hidden rounded-xl border border-gray-100">
-                          <img src={item.image} className="w-full h-full object-cover" />
+                          <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="font-bold text-sm truncate">{item.name}</h4>
