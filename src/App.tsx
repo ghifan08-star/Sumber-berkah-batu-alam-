@@ -43,7 +43,11 @@ function ProductPhoto({ product, className }: { product: Product; className: str
   const local = product.image.startsWith('/logo/') || product.image.startsWith('logo/');
   return local && !failed
     ? <img src={asset(product.image)} alt={product.name} className={className} loading="lazy" onError={() => setFailed(true)} />
-    : <div role="img" aria-label={`Foto ${product.name} belum tersedia`} className="w-full h-full flex items-center justify-center bg-stone-100 text-stone-500 text-xs text-center px-3">Foto belum tersedia</div>;
+    : <div role="img" aria-label={`Foto ${product.name} belum tersedia`} className="product-photo-placeholder w-full h-full" data-category={product.category}>
+        <span className="product-photo-placeholder-code">SB / {String(product.id).padStart(3, '0')}</span>
+        <span className="product-photo-placeholder-name">{product.name}</span>
+        <span className="product-photo-placeholder-note">Foto produk menyusul</span>
+      </div>;
 }
 
 function readCart(): CartItem[] {

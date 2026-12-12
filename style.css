@@ -332,11 +332,12 @@ html { scroll-padding-top: 104px; }
     -webkit-backdrop-filter: blur(24px) saturate(1.1);
 }
 .site-top-nav .mobile-top-menu { top: calc(100% + 8px); }
-.desktop-nav .nav-link { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 8px 13px; border-radius: 10px; white-space: nowrap; }
-.desktop-nav .nav-link::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: rgba(225,188,68,.28); transform: scaleX(0); transform-origin: left center; transition: transform .28s cubic-bezier(.22,1,.36,1); }
+.desktop-nav .nav-link { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 8px 13px; border-radius: 10px; white-space: nowrap; transition: color .25s ease; }
+.desktop-nav .nav-link::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: #86651f; transform: scaleX(0); transform-origin: left center; transition: transform .28s cubic-bezier(.22,1,.36,1); }
 .desktop-nav .nav-link:hover::before,.desktop-nav .nav-link:focus-visible::before { transform: scaleX(1); }
+.desktop-nav .nav-link:hover,.desktop-nav .nav-link:focus-visible { color: #fff; }
 .desktop-nav .nav-link:focus-visible { outline: 2px solid #d8b336; outline-offset: 3px; }
-.site-top-nav.is-scrolled .nav-link::before { background: rgba(218,180,55,.24); }
+.site-top-nav.is-scrolled .nav-link::before { background: #80601c; }
 
 .hero-revised { height: 100svh; min-height: 680px; max-height: 940px; }
 .hero-revised::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 170px; background: linear-gradient(0deg,rgba(255,255,255,.18),transparent); pointer-events: none; }
@@ -366,8 +367,19 @@ html { scroll-padding-top: 104px; }
 .hero-category-options button { min-height: 36px; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.4); color: #fff; font-size: 12px; font-weight: 700; transition: background .25s, color .25s, border-color .25s, transform .25s; }
 .hero-category-options button:hover { transform: translateY(-2px); background: rgba(255,255,255,.17); }
 .hero-category-options button.is-active { background: #d8b336; border-color: #d8b336; color: #202017; }
-.about-bridge { position: relative; z-index: 2; width: min(calc(100% - 28px), 1536px); margin: -30px auto 0; padding-top: 76px; border-radius: 36px 36px 0 0; }
+.about-bridge { position: relative; z-index: 2; width: 100%; margin: -30px auto 0; padding-top: 76px; border-radius: 68px 68px 0 0; }
 .about-bridge-photo img { display: block; width: 100%; height: auto; box-shadow: 0 16px 38px rgba(24, 29, 24, .12); }
+.product-photo-placeholder { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 10px; padding: clamp(14px, 2vw, 25px); overflow: hidden; color: #3c3a31; background: repeating-linear-gradient(120deg, transparent 0 46px, rgba(92,82,60,.045) 47px 48px), #e4dfd3; }
+.product-photo-placeholder[data-category="Koral & Taman"] { background-color: #ddd4c2; color: #423b2e; }
+.product-photo-placeholder[data-category="Batu Dinding"] { background-color: #d6d8d0; color: #354036; }
+.product-photo-placeholder[data-category="Batu Lantai"] { background-color: #e1d9ca; color: #4b4034; }
+.product-photo-placeholder-code { font-size: 10px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; opacity: .72; }
+.product-photo-placeholder-name { max-width: 100%; font: 700 clamp(16px, 1.55vw, 24px)/1.16 'Playfair Display', serif; overflow-wrap: anywhere; }
+.product-photo-placeholder-note { font-size: 10px; font-weight: 650; opacity: .7; }
+.cart-panel .product-photo-placeholder { gap: 3px; padding: 6px; }
+.cart-panel .product-photo-placeholder-code { font-size: 7px; }
+.cart-panel .product-photo-placeholder-name { font-size: 10px; }
+.cart-panel .product-photo-placeholder-note { display: none; }
 @media (min-width: 768px) {
     .about-bridge .about-layout { grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr); gap: 46px; }
 }
@@ -413,7 +425,7 @@ body.sbba-modal-open .wa-float,
     .site-top-nav.is-scrolled>div>div { height: 48px; }
     .top-cart-button { display: none !important; }
     .hero-revised { min-height: 710px; max-height: none; }
-    .about-bridge { width: calc(100% - 16px); margin-top: -22px; padding-top: 42px; border-radius: 28px 28px 0 0; }
+    .about-bridge { width: 100%; margin-top: -22px; padding-top: 42px; border-radius: 34px 34px 0 0; }
     .hero-revised-image { background-position: 49% center; }
     .hero-revised-shade { background: linear-gradient(90deg,rgba(12,17,14,.48),rgba(12,17,14,.25)),linear-gradient(0deg,rgba(12,17,14,.36),transparent 50%); }
     .hero-revised-content { padding-top: 60px; padding-bottom: 74px; }

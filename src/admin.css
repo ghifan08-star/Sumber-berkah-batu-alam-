@@ -8,3 +8,18 @@
 .sales-table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px;min-width:750px}th{text-align:left;color:#717971;font-size:11px}th,td{padding:12px 8px;border-bottom:1px solid #e4e7e0}td{vertical-align:top}.status-paid,.status-void{display:inline-block;padding:5px 8px;border-radius:100px;font-size:11px}.status-paid{background:#e0efe3;color:#2b673e}.status-void{background:#f5e4e2;color:#9d4c42}.void-button{border:0;background:transparent;color:#9d4c42;text-decoration:underline;font-size:11px}
 @media(max-width:900px){.admin-app{display:block}.admin-sidebar{position:static;height:auto;padding:15px}.admin-logo{margin-bottom:12px}.admin-sidebar nav{display:flex;overflow:auto}.admin-sidebar nav button{white-space:nowrap;padding:10px}.admin-sidebar-bottom{display:none}.analytics-grid{grid-template-columns:1fr}.analytics-grid>.admin-card:last-child{grid-column:auto}.cashier-layout{grid-template-columns:1fr}}
 @media(max-width:600px){.admin-content{padding:24px 15px 50px}.admin-top{display:block}.admin-top h1{font-size:29px}.admin-top-note{display:block;margin-top:9px}.stat-grid{grid-template-columns:1fr 1fr;gap:9px}.stat-grid>div{padding:17px}.stat-grid>div:first-child{grid-column:span 2}.stat-grid strong{font-size:24px}.admin-card{padding:17px}.admin-filters{gap:8px}.admin-filters input{max-width:160px}.login-card{padding:27px}.admin-back{left:18px;top:14px}}
+
+/* Warm stone palette shared with the storefront, with restrained emphasis for figures. */
+.admin-app,.admin-login-page{background:#f4f1eb}
+.admin-sidebar{background:#252d28}
+.admin-sidebar nav button.current{background:#d4b35b;color:#272820}
+.admin-sidebar nav button:hover{background:#4b5548;color:#fff}
+.admin-content{color:#292d29}
+.admin-badge{color:#9a7529}
+.stat-grid>div,.admin-card,.login-card{background:#fffefa;border:1px solid #e9e4d9;box-shadow:0 8px 26px rgba(41,39,30,.035)}
+.stat-grid>div{border-top:3px solid #b99a4a}
+.stat-grid strong{color:#252c27}
+.admin-primary{background:#294037}
+.admin-primary:hover:not(:disabled){background:#1b3027}
+.day-bars span{background:#b99a4a}
+.report-row strong,.receipt-total strong{color:#765c26}
