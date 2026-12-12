@@ -36,6 +36,7 @@ const heroCategories = [
   { label: 'Untuk lantai', category: 'Batu Lantai' },
   { label: 'Untuk taman', category: 'Koral & Taman' },
 ];
+const catalogCategories = ['Semua', 'Best Seller', 'Wallcladding', 'Batu Dinding', 'Batu Lantai', 'Koral & Taman', 'Marmer Dll'];
 
 function ProductPhoto({ product, className }: { product: Product; className: string }) {
   const [failed, setFailed] = useState(false);
@@ -69,7 +70,10 @@ export default function App() {
   const [cart, setCart] = useState<CartItem[]>(readCart);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [currentFilter, setCurrentFilter] = useState('Best Seller');
+  const [currentFilter, setCurrentFilter] = useState(() => {
+    const requested = new URLSearchParams(window.location.search).get('kategori');
+    return requested && catalogCategories.includes(requested) ? requested : 'Best Seller';
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [displayCount, setDisplayCount] = useState(16);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -427,7 +431,7 @@ export default function App() {
             {/* Filter & Search */}
             <div className="flex flex-col md:flex-row gap-6 justify-center items-center mt-12">
               <div className="original-filter-scroll bg-white p-1.5 rounded-3xl border border-gray-100 shadow-sm gap-1" role="group" aria-label="Kategori produk">
-                {['Semua', 'Best Seller', 'Wallcladding', 'Batu Dinding', 'Batu Lantai', 'Koral & Taman', 'Marmer Dll'].map((cat) => (
+                {catalogCategories.map((cat) => (
                   <button
                     key={cat}
                     aria-pressed={currentFilter === cat}
@@ -596,9 +600,12 @@ export default function App() {
 
           <div className="grid md:grid-cols-3 gap-10">
             {[
-              { cat: 'Tips Interior', title: 'Cara Merawat Batu Alam Agar Tetap Berkilau', desc: 'Batu alam memerlukan perawatan khusus agar tekstur dan warnanya tidak pudar seiring waktu...', img: '/logo/produk/Wallcladding/Walcloding press orange td 19 x 40.jpeg', slug: 'cara-merawat-batu-alam' },
-              { cat: 'Tren Desain', title: '5 Jenis Batu Alam Terpopuler untuk Dinding Luar', desc: 'Memilih batu alam untuk eksterior harus mempertimbangkan ketahanan terhadap cuaca ekstrem...', img: '/logo/produk/Wallcladding/Walcloding lock dp 20 x 40.jpg', slug: 'jenis-batu-alam-populer' },
-              { cat: 'Panduan', title: 'Mengenal Perbedaan Tekstur Batu Andesit dan Palimanan', desc: 'Setiap jenis batu memiliki karakteristik unik yang cocok untuk fungsi ruangan yang berbeda...', img: '/logo/produk/gallery/sumber-berkah-batu-alam-home.jpg', slug: 'perbedaan-tekstur-andesit-palimanan' },
+              { cat: 'Panduan', title: 'Memilih Batu Alam untuk Dinding Rumah', desc: 'Mulai dari lokasi pemasangan, tekstur, hingga ukuran material.', img: '/logo/produk/gallery/sumber-berkah-batu-alam-gallery3.jpg', slug: 'memilih-batu-alam-untuk-dinding-rumah' },
+              { cat: 'Wallcladding', title: 'Panduan Wallcladding: Motif dan Ukuran', desc: 'Bandingkan motif, warna, dan ukuran sebelum memilih.', img: '/logo/produk/Wallcladding/Walcloding lock dp 20 x 40.jpg', slug: 'panduan-wallcladding-motif-ukuran' },
+              { cat: 'Taman', title: 'Memilih Koral Taman dan Harga per Kg', desc: 'Pahami warna, kebutuhan, dan satuan harga koral.', img: '/logo/produk/gallery/sumber-berkah-batu-alam-gallery7.jpg', slug: 'memilih-koral-taman-harga-per-kg' },
+              { cat: 'Tips Interior', title: 'Cara Merawat Batu Alam di Rumah', desc: 'Langkah dasar membersihkan dan merawat sesuai jenis material.', img: '/logo/produk/Wallcladding/Walcloding press orange td 19 x 40.jpeg', slug: 'cara-merawat-batu-alam' },
+              { cat: 'Tren Desain', title: '5 Pilihan Batu Alam untuk Dinding Luar Rumah', desc: 'Bandingkan tampilan, ukuran, dan pilihan batu untuk fasad.', img: '/logo/produk/Wallcladding/Walcloding lock dp 20 x 40.jpg', slug: 'jenis-batu-alam-populer' },
+              { cat: 'Panduan', title: 'Membandingkan Tekstur Batu Andesit dan Palimanan', desc: 'Bandingkan warna dan tekstur sebelum memilih produk.', img: '/logo/produk/gallery/sumber-berkah-batu-alam-home.jpg', slug: 'perbedaan-tekstur-andesit-palimanan' },
             ].map((art, idx) => (
               <a
                 key={idx}
@@ -615,7 +622,7 @@ export default function App() {
                   className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all h-full"
                 >
                   <div className="overflow-hidden h-64">
-                    <img src={asset(art.img)} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                    <img src={asset(art.img)} alt={art.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                   </div>
                   <div className="p-8">
                     <p className="text-[#D4AF37] text-[10px] font-black uppercase tracking-widest mb-4">{art.cat}</p>
@@ -629,6 +636,7 @@ export default function App() {
               </a>
             ))}
           </div>
+          <div className="text-center mt-10"><a href={asset('/artikel/')} className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37] px-7 py-3 font-bold text-[#6e5411] hover:bg-[#D4AF37] hover:text-[#1A1A1A] transition-colors">Lihat semua 11 artikel <ArrowRight size={18} /></a></div>
         </div>
       </section >
 
