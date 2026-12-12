@@ -529,7 +529,7 @@ export default function App() {
                     </p>
                     <div className="shop-card-actions">
                     <button className="card-cart-button" aria-label={numericPrice(p) ? `Tambah ${p.name} ke keranjang` : `Tanya harga ${p.name}`} onClick={e => { e.stopPropagation(); if (numericPrice(p)) addToCart(p); else setSelectedProduct(p); }}>
-                      <ShoppingCart size={16} aria-hidden="true" /><span className="cart-label-desktop">{numericPrice(p) ? 'Tambah ke keranjang' : 'Tanya harga'}</span><span className="cart-label-mobile">{numericPrice(p) ? '+ Keranjang' : 'Tanya harga'}</span>
+                      <ShoppingCart size={16} aria-hidden="true" /><span className="cart-label-desktop">{numericPrice(p) ? 'Tambah ke keranjang' : 'Tanya harga'}</span><span className="cart-label-mobile">{numericPrice(p) ? 'Tambah' : 'Harga'}</span>
                     </button>
                     <button className="compare-pick" aria-label={`${compareIds.includes(p.id) ? 'Hapus' : 'Pilih'} ${p.name} untuk perbandingan`} title="Bandingkan produk" aria-pressed={compareIds.includes(p.id)} onClick={e => { e.stopPropagation(); toggleCompare(p.id); }}><ArrowLeftRight className="compare-mobile-icon" size={18} aria-hidden="true" /><span className="compare-label">{compareIds.includes(p.id) ? '✓ Dipilih' : '+ Bandingkan'}</span></button>
                     </div>
@@ -950,14 +950,17 @@ export default function App() {
                   </button>
                   <div className="product-modal-inner p-8 md:p-12">
                     <div className="product-modal-grid grid md:grid-cols-2 gap-12">
-                      <div className="product-modal-photo relative h-80 md:h-full min-h-[350px] rounded-2xl overflow-hidden shadow-inner">
+                      <div className="product-media">
+                      <div className="product-modal-photo relative h-80 min-h-[350px] rounded-2xl overflow-hidden shadow-inner">
                         <ProductPhoto product={selectedProduct} className="absolute inset-0 w-full h-full object-contain" />
-                        {!selectedProduct.image.includes('placehold.co') && <button className="zoom-launch" onClick={() => setZoomProduct(selectedProduct)}>⊕ Perbesar foto</button>}
+
                         {selectedProduct.bestSeller && (
                           <span className="absolute top-4 left-4 bg-[#D4AF37] text-white text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wider shadow-lg">
                             Best Seller
                           </span>
                         )}
+                      </div>
+                      {!selectedProduct.image.includes('placehold.co') && <button className="zoom-launch" onClick={() => setZoomProduct(selectedProduct)} aria-label={`Perbesar foto ${selectedProduct.name}`}><Search size={15} aria-hidden="true" /> Lihat lebih dekat</button>}
                       </div>
                       <div className="flex flex-col justify-center">
                         <p className="text-[10px] text-[#D4AF37] font-black uppercase tracking-[0.3em] mb-4">{selectedProduct.category}</p>
