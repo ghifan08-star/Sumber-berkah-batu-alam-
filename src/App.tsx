@@ -37,7 +37,6 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [displayCount, setDisplayCount] = useState(16);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [isScrolled, setIsScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [notification, setNotification] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<{ image: string; title: string; desc: string } | null>(null);
@@ -50,7 +49,6 @@ export default function App() {
   // Scroll effects
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 80);
 
       const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
       const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
@@ -162,9 +160,9 @@ export default function App() {
       />
 
       {/* Navbar */}
-      <nav className={`fixed top-0 left-0 right-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-lg' : 'bg-transparent'}`}>
+      <nav className="preview-nav fixed top-0 left-0 right-0 w-full z-50">
         <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8 w-full">
-          <div className={`flex justify-between items-center transition-all duration-300 transform-gpu ${isScrolled ? 'h-16 md:h-20' : 'h-20 md:h-24'}`}>
+          <div className="flex justify-between items-center h-20 md:h-24">
             <div className="flex items-center">
               <a href="#" className="flex items-center gap-2 md:gap-3 group">
                 <div className="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center transition-transform group-hover:scale-110">
@@ -174,13 +172,13 @@ export default function App() {
                     className="w-full h-full object-cover rounded-full shadow-lg border-2 border-[#D4AF37]/20"
                   />
                 </div>
-                <span className={`text-sm md:text-xl font-serif font-black tracking-tighter transition-colors ${isScrolled ? 'text-[#1A1A1A]' : 'text-white'}`}>
+                <span className="text-sm md:text-xl font-serif font-black tracking-tighter text-[#1A1A1A]">
                   SUMBER <span className="text-[#D4AF37]">BERKAH</span>
                 </span>
               </a>
             </div>
 
-            <div className={`hidden md:flex items-center space-x-10 font-bold text-xs uppercase tracking-[0.2em] transition-colors ${isScrolled ? 'text-[#1A1A1A]' : 'text-white'}`}>
+            <div className="hidden md:flex items-center space-x-10 font-bold text-xs uppercase tracking-[0.2em] text-[#1A1A1A]">
               {['Beranda', 'Tentang', 'Katalog', 'Galeri', 'Artikel', 'Lokasi'].map((item) => (
                 <a
                   key={item}
@@ -196,10 +194,8 @@ export default function App() {
             <div className="flex items-center gap-2 md:gap-4">
               <button
                 onClick={() => setIsCartOpen(true)}
-                className={`relative p-3 rounded-xl backdrop-blur-md border transition-all group flex items-center justify-center ${isScrolled
-                  ? 'bg-black/5 border-black/5 text-[#1A1A1A] hover:bg-[#D4AF37] hover:text-white'
-                  : 'bg-white/10 border-white/20 text-white hover:bg-[#D4AF37] hover:border-[#D4AF37]'
-                  }`}
+                aria-label="Buka keranjang"
+                className="relative p-3 rounded-xl border border-[#e8e7e1] text-[#18362c] hover:bg-[#e8efea] transition-all group flex items-center justify-center"
               >
                 <ShoppingCart size={20} />
                 <AnimatePresence>
@@ -216,7 +212,8 @@ export default function App() {
                 </AnimatePresence>
               </button>
               <button
-                className={`md:hidden p-2 transition-colors ${isScrolled ? 'text-[#1A1A1A]' : 'text-white'}`}
+                aria-label={isMobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
+                className="md:hidden p-2 text-[#18362c]"
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               >
                 {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -250,51 +247,20 @@ export default function App() {
       </nav>
 
       {/* Hero Section */}
-      <section id="beranda" data-aos="fade-up" className="relative h-screen flex items-center justify-center px-4 overflow-hidden">
-        <div className="absolute inset-0 bg-[url('/logo/sumber-berkah-batu-alam.webp')] bg-cover bg-center">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"></div>
+      <section id="beranda" className="preview-hero">
+        <div className="preview-hero-copy">
+          <span className="preview-eyebrow">SUMBER BERKAH · BATU ALAM</span>
+          <h1>Ruang yang lebih hidup, <em>berawal dari alam.</em></h1>
+          <p>Temukan batu alam pilihan untuk dinding, lantai, dan taman. Lihat koleksinya, pilih tekstur yang Anda suka, lalu konsultasikan kebutuhan proyek Anda bersama kami.</p>
+          <div className="preview-hero-actions">
+            <a href="#katalog" className="preview-primary">Jelajahi katalog <ArrowRight size={18} /></a>
+            <a href="https://wa.me/6285364551484" target="_blank" rel="noopener noreferrer" className="preview-secondary">Konsultasi via WhatsApp</a>
+          </div>
+          <div className="preview-hero-foot">Batu dinding <span>•</span> Batu lantai <span>•</span> Wallcladding</div>
         </div>
-        <div className="relative z-10 max-w-4xl text-center text-white">
-          <motion.h4
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-[#D4AF37] uppercase tracking-[0.4em] font-bold mb-6 text-sm"
-          >
-            Estetika Alam Premium
-          </motion.h4>
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="text-5xl md:text-7xl font-black mb-8 leading-tight tracking-tight"
-          >
-            Keindahan Abadi <br /> <span className="text-[#D4AF37]">Batu Alam</span> Pilihan
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.4 }}
-            className="text-lg md:text-xl mb-12 text-white/90 font-medium max-w-2xl mx-auto leading-relaxed"
-          >
-            Menghadirkan karakter unik dan kemewahan alami pada setiap sudut hunian Anda. Pilihan terbaik untuk dinding, lantai, dan dekorasi arsitektur modern.
-          </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.6 }}
-            className="flex flex-col sm:flex-row gap-5 justify-center items-center"
-          >
-            <a href="#katalog" className="bg-[#D4AF37] hover:bg-[#B8962E] text-white px-10 py-4 rounded-full font-bold transition-all transform hover:scale-105 shadow-xl shadow-[#D4AF37]/20">
-              Jelajahi Koleksi
-            </a>
-            <a href="https://wa.me/6285364551484" target="_blank" className="bg-white/10 backdrop-blur-md border border-white/30 hover:bg-white/20 text-white px-10 py-4 rounded-full font-bold transition-all">
-              Konsultasi Gratis
-            </a>
-          </motion.div>
+        <div className="preview-hero-photo">
+          <img src="/logo/sumber-berkah-batu-alam.webp" alt="Penerapan batu alam pada hunian" />
+          <div className="preview-photo-label"><span>01 / INSPIRASI</span><strong>Karakter alami di setiap sudut.</strong></div>
         </div>
       </section>
 
@@ -344,7 +310,7 @@ export default function App() {
       </section>
 
       {/* Katalog Produk */}
-      <section id="katalog" data-aos="fade-left" className="py-24 bg-[#F9F9F9] px-4">
+      <section id="katalog" className="py-24 bg-[#F9F9F9] px-4">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <motion.h4
