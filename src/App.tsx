@@ -427,6 +427,7 @@ export default function App() {
             >
               Katalog Batu Alam
             </motion.h2>
+            <p className="text-gray-500 text-sm"><a href={asset('/koleksi/')} className="underline underline-offset-4 hover:text-[#9b771b]">Kenali pilihan batu menurut kategori</a></p>
 
             {/* Filter & Search */}
             <div className="flex flex-col md:flex-row gap-6 justify-center items-center mt-12">
