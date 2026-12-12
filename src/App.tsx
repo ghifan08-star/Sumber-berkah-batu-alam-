@@ -8,15 +8,15 @@ import {
   CheckCircle2,
   MapPin,
   Phone,
-  Mail,
-  Twitter,
-  Instagram,
-  Facebook,
   ArrowRight,
   ChevronRight,
   Plus,
   Minus,
-  Trash2
+  Trash2,
+  Home,
+  Grid2X2,
+  Images,
+  MessageCircle
 } from 'lucide-react';
 import { productsData, Product } from './data/products';
 import AOS from 'aos';
@@ -26,11 +26,47 @@ interface CartItem extends Product {
   quantity: number;
 }
 
+const asset = (path: string) => import.meta.env.BASE_URL + encodeURI(path.replace(/^\//, ''));
+const unit = (product: Product) => product.category === 'Koral & Taman' ? 'kg' : 'm²';
+const numericPrice = (product: Product) => typeof product.price === 'number' && Number.isFinite(product.price);
+const displayPrice = (product: Product) => numericPrice(product)
+  ? `Rp ${(product.price as number).toLocaleString('id-ID')}` : String(product.price);
+const heroCategories = [
+  { label: 'Untuk dinding', category: 'Batu Dinding' },
+  { label: 'Untuk lantai', category: 'Batu Lantai' },
+  { label: 'Untuk taman', category: 'Koral & Taman' },
+];
+
+function ProductPhoto({ product, className }: { product: Product; className: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [product.image]);
+  const local = product.image.startsWith('/logo/') || product.image.startsWith('logo/');
+  return local && !failed
+    ? <img src={asset(product.image)} alt={product.name} className={className} loading="lazy" onError={() => setFailed(true)} />
+    : <div role="img" aria-label={`Foto ${product.name} belum tersedia`} className="product-photo-placeholder w-full h-full" data-category={product.category}>
+        <span className="product-photo-placeholder-code">SB / {String(product.id).padStart(3, '0')}</span>
+        <span className="product-photo-placeholder-name">{product.name}</span>
+        <span className="product-photo-placeholder-note">Foto produk menyusul</span>
+      </div>;
+}
+
+function readCart(): CartItem[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem('sbba_cart') || '[]');
+    if (!Array.isArray(saved)) return [];
+    return saved.flatMap((line: { id: number; name?: string; category?: string; quantity: number }) => {
+      const product = productsData.find(item => item.id === Number(line.id) && item.name === line.name)
+        || productsData.find(item => item.name === line.name && item.category === line.category)
+        || productsData.find(item => item.id === Number(line.id));
+      const quantity = Math.floor(Number(line.quantity));
+      return product && numericPrice(product) && quantity > 0 && quantity <= 10000
+        ? [{ ...product, quantity }] : [];
+    });
+  } catch { return []; }
+}
+
 export default function App() {
-  const [cart, setCart] = useState<CartItem[]>(() => {
-    const saved = localStorage.getItem('sbba_cart');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [cart, setCart] = useState<CartItem[]>(readCart);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [currentFilter, setCurrentFilter] = useState('Best Seller');
@@ -41,11 +77,53 @@ export default function App() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [notification, setNotification] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<{ image: string; title: string; desc: string } | null>(null);
+  const [footerVisible, setFooterVisible] = useState(false);
+  const [heroCategory, setHeroCategory] = useState(0);
+  const [activeSection, setActiveSection] = useState('beranda');
 
   // Persistence
   useEffect(() => {
     localStorage.setItem('sbba_cart', JSON.stringify(cart));
   }, [cart]);
+
+  useEffect(() => {
+    document.body.classList.toggle('sbba-modal-open', isCartOpen || selectedProduct !== null || lightbox !== null);
+    return () => document.body.classList.remove('sbba-modal-open');
+  }, [isCartOpen, selectedProduct, lightbox]);
+
+  useEffect(() => {
+    const footer = document.querySelector('footer');
+    if (!footer) return;
+    const observer = new IntersectionObserver(([entry]) => setFooterVisible(entry.isIntersecting));
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setInterval(() => setHeroCategory(current => (current + 1) % heroCategories.length), 3800);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const sections = [...document.querySelectorAll<HTMLElement>('main section[id]')];
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const line = window.innerHeight * .44;
+        const current = sections.find(section => {
+          const box = section.getBoundingClientRect();
+          return box.top <= line && box.bottom > line;
+        });
+        if (current) setActiveSection(current.id);
+      });
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+  }, []);
 
   // Scroll effects
   useEffect(() => {
@@ -75,10 +153,10 @@ export default function App() {
   const filteredProducts = useMemo(() => {
     return productsData
       .filter(p => {
-        const matchesFilter = currentFilter === 'Best Seller'
+        const matchesFilter = currentFilter === 'Semua' ? true : currentFilter === 'Best Seller'
           ? p.bestSeller === true
           : p.category === currentFilter;
-        const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesSearch = `${p.name} ${p.category}`.toLowerCase().includes(searchQuery.trim().toLowerCase());
         return matchesFilter && matchesSearch;
       })
       .sort((a, b) => (b.bestSeller ? 1 : 0) - (a.bestSeller ? 1 : 0));
@@ -88,8 +166,17 @@ export default function App() {
     return filteredProducts.slice(0, displayCount);
   }, [filteredProducts, displayCount]);
 
+  const jumpToCategory = (index: number) => {
+    setHeroCategory(index);
+    setCurrentFilter(heroCategories[index].category);
+    setDisplayCount(16);
+    setIsMobileMenuOpen(false);
+    document.getElementById('katalog')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   // Cart Actions
   const addToCart = (product: Product) => {
+    if (!numericPrice(product)) return;
     setCart(prev => {
       const existing = prev.find(item => item.id === product.id);
       if (existing) {
@@ -117,7 +204,7 @@ export default function App() {
     }).filter(item => item.quantity > 0));
   };
 
-  const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const cartTotal = cart.reduce((sum, item) => sum + (Number(item.price) * item.quantity), 0);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const showToast = (text: string) => {
@@ -139,8 +226,8 @@ export default function App() {
     message += `*Daftar Pesanan:*\n`;
 
     cart.forEach((item, index) => {
-      const subtotal = item.price * item.quantity;
-      message += `${index + 1}. ${item.name} (${item.quantity} m²) - Rp ${subtotal.toLocaleString('id-ID')}\n`;
+      const subtotal = Number(item.price) * item.quantity;
+      message += `${index + 1}. ${item.name} (${item.quantity} ${unit(item)} × ${displayPrice(item)}) - Rp ${subtotal.toLocaleString('id-ID')}\n`;
     });
 
     message += `\n*Total Estimasi:* Rp ${cartTotal.toLocaleString('id-ID')}\n`;
@@ -148,9 +235,8 @@ export default function App() {
 
     const waUrl = `https://wa.me/6285364551484?text=${encodeURIComponent(message)}`;
 
-    setCart([]);
-    window.open(waUrl, '_blank');
-    setIsCartOpen(false);
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    showToast('WhatsApp dibuka. Keranjang tetap tersimpan.');
   };
 
   return (
@@ -162,14 +248,14 @@ export default function App() {
       />
 
       {/* Navbar */}
-      <nav className={`fixed top-0 left-0 right-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-lg' : 'bg-transparent'}`}>
+      <nav aria-label="Navigasi utama" className={`site-top-nav fixed z-50 transition-all duration-300 ${isScrolled ? 'is-scrolled' : ''}`}>
         <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8 w-full">
-          <div className={`flex justify-between items-center transition-all duration-300 transform-gpu ${isScrolled ? 'h-16 md:h-20' : 'h-20 md:h-24'}`}>
+          <div className={`flex justify-between items-center transition-all duration-300 transform-gpu ${isScrolled ? 'h-12 md:h-14' : 'h-20 md:h-24'}`}>
             <div className="flex items-center">
-              <a href="#" className="flex items-center gap-2 md:gap-3 group">
-                <div className="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center transition-transform group-hover:scale-110">
+              <a href="#beranda" className="flex items-center gap-2 md:gap-3 group">
+                <div className={`${isScrolled ? 'w-9 h-9 md:w-10 md:h-10' : 'w-10 h-10 md:w-12 md:h-12'} flex items-center justify-center transition-all group-hover:scale-110`}>
                   <img
-                    src="/logo/Logo Sumber Berkah Batu Alam.webp"
+                    src={asset('/logo/Logo Sumber Berkah Batu Alam.webp')}
                     alt="Logo Sumber Berkah Batu Alam"
                     className="w-full h-full object-cover rounded-full shadow-lg border-2 border-[#D4AF37]/20"
                   />
@@ -180,15 +266,14 @@ export default function App() {
               </a>
             </div>
 
-            <div className={`hidden md:flex items-center space-x-10 font-bold text-xs uppercase tracking-[0.2em] transition-colors ${isScrolled ? 'text-[#1A1A1A]' : 'text-white'}`}>
+            <div className={`desktop-nav hidden md:flex items-center gap-1 font-bold text-xs uppercase tracking-[0.2em] transition-colors ${isScrolled ? 'text-[#1A1A1A]' : 'text-white'}`}>
               {['Beranda', 'Tentang', 'Katalog', 'Galeri', 'Artikel', 'Lokasi'].map((item) => (
                 <a
                   key={item}
                   href={`#${item.toLowerCase()}`}
-                  className="hover:text-[#D4AF37] transition-colors relative group"
+                  className="nav-link"
                 >
-                  {item}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#D4AF37] transition-all group-hover:w-full"></span>
+                  <span>{item}</span>
                 </a>
               ))}
             </div>
@@ -196,7 +281,8 @@ export default function App() {
             <div className="flex items-center gap-2 md:gap-4">
               <button
                 onClick={() => setIsCartOpen(true)}
-                className={`relative p-3 rounded-xl backdrop-blur-md border transition-all group flex items-center justify-center ${isScrolled
+                aria-label={`Buka keranjang, ${cartCount} item`}
+                className={`top-cart-button relative p-3 rounded-xl backdrop-blur-md border transition-all group flex items-center justify-center ${isScrolled
                   ? 'bg-black/5 border-black/5 text-[#1A1A1A] hover:bg-[#D4AF37] hover:text-white'
                   : 'bg-white/10 border-white/20 text-white hover:bg-[#D4AF37] hover:border-[#D4AF37]'
                   }`}
@@ -216,8 +302,10 @@ export default function App() {
                 </AnimatePresence>
               </button>
               <button
-                className={`md:hidden p-2 transition-colors ${isScrolled ? 'text-[#1A1A1A]' : 'text-white'}`}
+                className={`top-menu-trigger md:hidden p-2 transition-colors ${isScrolled ? 'text-[#1A1A1A]' : 'text-white'}`}
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                aria-label={isMobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
+                aria-expanded={isMobileMenuOpen}
               >
                 {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
               </button>
@@ -232,7 +320,7 @@ export default function App() {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="absolute top-full right-6 w-48 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden md:hidden"
+              className="mobile-top-menu absolute top-full right-6 w-48 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden md:hidden"
             >
               {['Beranda', 'Tentang', 'Katalog', 'Galeri', 'Artikel', 'Lokasi'].map((item) => (
                 <a
@@ -249,71 +337,42 @@ export default function App() {
         </AnimatePresence>
       </nav>
 
+      <main>
       {/* Hero Section */}
-      <section id="beranda" data-aos="fade-up" className="relative h-screen flex items-center justify-center px-4 overflow-hidden">
-        <div className="absolute inset-0 bg-[url('/logo/sumber-berkah-batu-alam.webp')] bg-cover bg-center">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"></div>
-        </div>
-        <div className="relative z-10 max-w-4xl text-center text-white">
-          <motion.h4
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-[#D4AF37] uppercase tracking-[0.4em] font-bold mb-6 text-sm"
-          >
-            Estetika Alam Premium
-          </motion.h4>
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="text-5xl md:text-7xl font-black mb-8 leading-tight tracking-tight"
-          >
-            Keindahan Abadi <br /> <span className="text-[#D4AF37]">Batu Alam</span> Pilihan
+      <section id="beranda" className="hero-revised relative flex items-center justify-center px-4 overflow-hidden">
+        <div className="hero-revised-image absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${asset('/logo/sumber-berkah-batu-alam.webp')})` }} />
+        <div className="hero-revised-shade absolute inset-0" />
+        <div className="hero-revised-content relative z-10 max-w-4xl text-center text-white">
+          <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="hero-eyebrow">PILIHAN BATU ALAM</motion.p>
+          <motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .12 }} className="hero-title">
+            Keindahan <span>batu alam</span> untuk ruang Anda.
           </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.4 }}
-            className="text-lg md:text-xl mb-12 text-white/90 font-medium max-w-2xl mx-auto leading-relaxed"
-          >
-            Menghadirkan karakter unik dan kemewahan alami pada setiap sudut hunian Anda. Pilihan terbaik untuk dinding, lantai, dan dekorasi arsitektur modern.
+          <motion.p initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .22 }} className="hero-summary">
+            Jelajahi batu untuk dinding, lantai, dan taman. Lihat foto, ukuran, dan harga sebelum memilih.
           </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.6 }}
-            className="flex flex-col sm:flex-row gap-5 justify-center items-center"
-          >
-            <a href="#katalog" className="bg-[#D4AF37] hover:bg-[#B8962E] text-white px-10 py-4 rounded-full font-bold transition-all transform hover:scale-105 shadow-xl shadow-[#D4AF37]/20">
-              Jelajahi Koleksi
-            </a>
-            <a href="https://wa.me/6285364551484" target="_blank" className="bg-white/10 backdrop-blur-md border border-white/30 hover:bg-white/20 text-white px-10 py-4 rounded-full font-bold transition-all">
-              Konsultasi Gratis
-            </a>
+          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .32 }} className="hero-actions">
+            <a href="#katalog" className="hero-primary">Jelajahi katalog <ArrowRight size={18} /></a>
+            <a href="https://wa.me/6285364551484" target="_blank" rel="noopener noreferrer" className="hero-secondary">Tanya lewat WhatsApp</a>
           </motion.div>
+          <div className="hero-discover" aria-label="Jelajahi menurut penggunaan">
+            <div className="hero-discover-label"><span>JELAJAHI MATERIAL</span><AnimatePresence mode="wait"><motion.button key={heroCategory} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -7 }} transition={{ duration: .28 }} onClick={() => jumpToCategory(heroCategory)}>{heroCategories[heroCategory].label} <ArrowRight size={14} /></motion.button></AnimatePresence></div>
+            <div className="hero-category-options">{heroCategories.map((item, index) => <button key={item.category} className={heroCategory === index ? 'is-active' : ''} aria-pressed={heroCategory === index} onClick={() => jumpToCategory(index)}>{item.category}</button>)}</div>
+          </div>
         </div>
       </section>
 
       {/* Tentang Kami */}
-      <section id="tentang" data-aos="fade-right" className="py-24 px-4 overflow-hidden bg-white">
+      <section id="tentang" className="about-bridge py-24 px-4 bg-white">
         <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-16 items-center">
+          <div className="about-layout grid md:grid-cols-2 gap-16 items-center">
             <motion.div
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="relative"
+              className="about-bridge-photo relative"
             >
               <div className="absolute -top-10 -left-10 w-64 h-64 bg-[#D4AF37]/10 rounded-full blur-3xl"></div>
-              <img src="/logo/produk/gallery/sumber-berkah-batu-alam-gallery6.jpg" alt="Tentang Kami" className="rounded-2xl shadow-2xl relative z-10" />
-              <div className="absolute -bottom-6 -right-6 bg-white p-8 rounded-xl shadow-xl z-20 hidden md:block border border-gray-50">
-                <p className="text-4xl font-serif font-bold text-[#D4AF37]">15+</p>
-                <p className="text-xs uppercase tracking-widest font-bold text-gray-400">Tahun Pengalaman</p>
-              </div>
+              <img src={asset('/logo/produk/gallery/sumber-berkah-batu-alam-gallery6.jpg')} alt="Tentang Kami" className="rounded-2xl shadow-2xl relative z-10" />
             </motion.div>
             <motion.div
               initial={{ opacity: 0, x: 50 }}
@@ -321,14 +380,14 @@ export default function App() {
               viewport={{ once: true }}
             >
               <h4 className="text-[#D4AF37] uppercase tracking-widest font-bold mb-4">Tentang Kami</h4>
-              <h2 className="text-4xl md:text-5xl font-bold mb-8 leading-tight">Kualitas Terbaik dari <br /> Tambang Pilihan</h2>
-              <p className="text-gray-500 leading-relaxed mb-6">Sumber Berkah Batu Alam adalah penyedia batu alam premium yang berfokus pada kualitas material dan estetika pemasangan. Kami percaya bahwa setiap rumah memiliki cerita, dan batu alam adalah elemen yang memberikan karakter kuat pada hunian Anda.</p>
-              <p className="text-gray-500 leading-relaxed mb-8">Kami melayani pengiriman ke seluruh Indonesia dengan jaminan keamanan produk hingga sampai di lokasi proyek Anda.</p>
+              <h2 className="text-4xl md:text-5xl font-bold mb-8 leading-tight">Pilihan Batu Alam untuk <br /> Beragam Kebutuhan</h2>
+              <p className="text-gray-500 leading-relaxed mb-6">Sumber Berkah Batu Alam menyediakan pilihan batu untuk dinding, lantai, taman, dan dekorasi bangunan. Lihat tekstur, ukuran, dan harga di katalog untuk menemukan material yang sesuai.</p>
+              <p className="text-gray-500 leading-relaxed mb-8">Anda dapat menyimpan pilihan di keranjang, lalu mengirim rincian pesanan melalui WhatsApp. Ketersediaan dan ongkir dikonfirmasi bersama penjual.</p>
               <ul className="space-y-4 mb-10">
                 {[
-                  'Material 100% Batu Alam Asli',
-                  'Harga Kompetitif Langsung dari Supplier',
-                  'Tim Konsultasi & Pemasangan Ahli'
+                  'Pilihan untuk dinding, lantai, dan taman',
+                  'Harga dan ukuran tersedia di katalog',
+                  'Tanya dan pesan melalui WhatsApp'
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-3">
                     <span className="w-6 h-6 bg-[#D4AF37]/20 rounded-full flex items-center justify-center text-[#D4AF37]">
@@ -367,10 +426,11 @@ export default function App() {
 
             {/* Filter & Search */}
             <div className="flex flex-col md:flex-row gap-6 justify-center items-center mt-12">
-              <div className="flex flex-wrap justify-center bg-white p-1.5 rounded-3xl border border-gray-100 shadow-sm gap-1">
-                {['Best Seller', 'Wallcladding', 'Batu Dinding', 'Batu Lantai', 'Koral & Taman', 'Marmer Dll'].map((cat) => (
+              <div className="original-filter-scroll bg-white p-1.5 rounded-3xl border border-gray-100 shadow-sm gap-1" role="group" aria-label="Kategori produk">
+                {['Semua', 'Best Seller', 'Wallcladding', 'Batu Dinding', 'Batu Lantai', 'Koral & Taman', 'Marmer Dll'].map((cat) => (
                   <button
                     key={cat}
+                    aria-pressed={currentFilter === cat}
                     onClick={() => {
                       setCurrentFilter(cat);
                       setDisplayCount(16);
@@ -386,10 +446,11 @@ export default function App() {
               </div>
               <div className="relative w-full max-w-md">
                 <input
-                  type="text"
+                  type="search"
+                  aria-label="Cari produk"
                   placeholder="Cari produk..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => { setSearchQuery(e.target.value); setDisplayCount(16); if (e.target.value.trim()) setCurrentFilter('Semua'); }}
                   className="w-full pl-12 pr-6 py-3.5 rounded-full bg-white border border-gray-100 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20 transition-all"
                 />
                 <Search className="h-5 w-5 absolute left-5 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -397,6 +458,8 @@ export default function App() {
             </div>
           </div>
 
+          <p className="text-center text-sm text-gray-500 mb-8" aria-live="polite">{filteredProducts.length} produk ditemukan{currentFilter !== 'Semua' ? ` di ${currentFilter}` : ''}</p>
+          {filteredProducts.length === 0 && <div className="text-center bg-white rounded-3xl px-6 py-12 mb-8"><h3 className="text-xl font-bold mb-2">Belum ada produk yang cocok</h3><p className="text-gray-500 mb-5">Coba kata lain atau lihat semua kategori.</p><button className="text-[#B8962E] font-bold" onClick={() => { setCurrentFilter('Semua'); setSearchQuery(''); }}>Lihat semua produk</button></div>}
           <motion.div
             layout
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"
@@ -413,14 +476,14 @@ export default function App() {
                   onClick={() => setSelectedProduct(p)}
                 >
                   <div className="relative overflow-hidden h-64">
-                    <img src={p.image} alt={p.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                    <ProductPhoto product={p} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                     {p.bestSeller && (
                       <span className="absolute top-4 left-4 bg-[#D4AF37] text-white text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wider shadow-lg">
                         Best Seller
                       </span>
                     )}
                     <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <button
+                      {numericPrice(p) ? <button
                         onClick={(e) => {
                           e.stopPropagation();
                           addToCart(p);
@@ -429,15 +492,15 @@ export default function App() {
                       >
                         <ShoppingCart size={18} />
                         Tambah ke Keranjang
-                      </button>
+                      </button> : <span className="bg-white rounded-full px-5 py-2 text-sm font-bold">Tanya harga di detail</span>}
                     </div>
                   </div>
                   <div className="p-6">
                     <p className="text-[10px] text-[#D4AF37] font-black uppercase tracking-widest mb-2">{p.category}</p>
                     <h3 className="text-lg font-bold mb-3 line-clamp-1">{p.name}</h3>
                     <p className="text-xl font-serif font-bold text-[#1A1A1A]">
-                      Rp {p.price.toLocaleString('id-ID')}
-                      <span className="text-xs font-sans text-gray-400 font-normal ml-1">/m²</span>
+                      {displayPrice(p)}
+                      {numericPrice(p) && <span className="text-xs font-sans text-gray-400 font-normal ml-1">/{unit(p)}</span>}
                     </p>
                   </div>
                 </motion.div>
@@ -508,9 +571,9 @@ export default function App() {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 className={`relative group overflow-hidden rounded-2xl cursor-pointer ${item.span}`}
-                onClick={() => setLightbox({ image: item.img, title: item.title, desc: item.desc })}
+                onClick={() => setLightbox({ image: asset(item.img), title: item.title, desc: item.desc })}
               >
-                <img src={item.img} alt={item.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                <img src={asset(item.img)} alt={item.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <div className="text-center text-white p-6 transform translate-y-4 group-hover:translate-y-0 transition-transform">
                     <h4 className="font-bold text-xl mb-1">{item.title}</h4>
@@ -539,7 +602,7 @@ export default function App() {
             ].map((art, idx) => (
               <a
                 key={idx}
-                href={`/artikel/${art.slug}.html`}
+                href={asset(`/artikel/${art.slug}.html`)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block active:scale-[0.98] transition-all"
@@ -552,7 +615,7 @@ export default function App() {
                   className="group cursor-pointer bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all h-full"
                 >
                   <div className="overflow-hidden h-64">
-                    <img src={art.img} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                    <img src={asset(art.img)} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                   </div>
                   <div className="p-8">
                     <p className="text-[#D4AF37] text-[10px] font-black uppercase tracking-widest mb-4">{art.cat}</p>
@@ -631,31 +694,20 @@ export default function App() {
         </div>
       </section>
 
+      </main>
+
       {/* Footer */}
       < footer className="bg-[#1A1A1A] text-white pt-24 pb-12 px-4" >
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-4 gap-12 mb-16">
             <div className="col-span-1 md:col-span-1">
-              <a href="#" className="flex items-center gap-2 mb-6 group">
-                <img src="/logo/Logo Sumber Berkah Batu Alam.webp" alt="Logo" className="w-8 h-8 object-cover rounded-full" />
+              <a href="#beranda" className="flex items-center gap-2 mb-6 group">
+                <img src={asset('/logo/Logo Sumber Berkah Batu Alam.webp')} alt="Logo" className="w-8 h-8 object-cover rounded-full" />
                 <span className="text-xl font-serif font-bold tracking-tighter">
                   SUMBER <span className="text-[#D4AF37]">BERKAH</span>
                 </span>
               </a>
-              <p className="text-gray-400 text-sm leading-relaxed mb-8">Penyedia batu alam berkualitas tinggi untuk kebutuhan konstruksi dan dekorasi hunian Anda sejak 2010.</p>
-              <div className="flex gap-4">
-                <a href="#" className="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-[#D4AF37] transition-colors">
-                  <Facebook size={18} />
-                </a>
-                <a href="#" className="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-[#D4AF37] transition-colors">
-                  <Instagram size={18} />
-                </a>
-                <a href="#" className="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-[#D4AF37] transition-colors">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
-                  </svg>
-                </a>
-              </div>
+              <p className="text-gray-400 text-sm leading-relaxed mb-8">Pilihan batu alam untuk dinding, lantai, taman, dan dekorasi hunian.</p>
             </div>
             <div>
               <h4 className="font-bold mb-6 uppercase tracking-widest text-xs">Navigasi</h4>
@@ -691,21 +743,25 @@ export default function App() {
                   +62 853-6455-1484
                 </li>
                 <li className="flex items-start gap-3">
-                  <Mail size={18} className="text-[#D4AF37] shrink-0" />
-                  info@sumberberkah.com
+                  <MapPin size={18} className="text-[#D4AF37] shrink-0" />
+                  <a href="#lokasi" className="hover:text-[#D4AF37] transition-colors">Lihat lokasi toko</a>
                 </li>
               </ul>
             </div>
           </div>
           <div className="border-t border-white/5 pt-12 flex flex-col md:flex-row justify-between items-center gap-6">
             <p className="text-gray-500 text-[10px] uppercase tracking-widest text-center md:text-left">© 2026 Sumber Berkah Batu Alam. All Rights Reserved.</p>
-            <div className="flex gap-8 text-[10px] uppercase tracking-widest text-gray-500">
-              <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-              <a href="#" className="hover:text-white transition-colors">Terms of Service</a>
-            </div>
           </div>
         </div>
       </footer >
+
+      <nav className="mobile-bottom-nav" aria-label="Navigasi bawah HP">
+        <a href="#beranda" className={activeSection === 'beranda' ? 'is-active' : ''} aria-current={activeSection === 'beranda' ? 'location' : undefined} onClick={() => setIsMobileMenuOpen(false)}><Home size={20} /><span>Beranda</span></a>
+        <a href="#katalog" className={activeSection === 'katalog' ? 'is-active' : ''} aria-current={activeSection === 'katalog' ? 'location' : undefined} onClick={() => setIsMobileMenuOpen(false)}><Grid2X2 size={20} /><span>Katalog</span></a>
+        <a href="#galeri" className={activeSection === 'galeri' ? 'is-active' : ''} aria-current={activeSection === 'galeri' ? 'location' : undefined} onClick={() => setIsMobileMenuOpen(false)}><Images size={20} /><span>Galeri</span></a>
+        <a href="https://wa.me/6285364551484" target="_blank" rel="noopener noreferrer" aria-label="Hubungi lewat WhatsApp"><MessageCircle size={20} /><span>Chat</span></a>
+        <button onClick={() => { setIsMobileMenuOpen(false); setIsCartOpen(true); }} aria-label={`Buka keranjang, ${cartCount} item`}><span className="mobile-cart-icon"><ShoppingCart size={20} />{cartCount > 0 && <b>{cartCount}</b>}</span><span>Keranjang</span></button>
+      </nav>
 
       {/* Cart Sidebar */}
       <AnimatePresence>
@@ -724,7 +780,10 @@ export default function App() {
                 animate={{ x: 0 }}
                 exit={{ x: '100%' }}
                 transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                className="fixed top-0 right-0 w-full max-w-md h-full bg-white z-[70] shadow-2xl flex flex-col"
+                className={`fixed top-0 right-0 w-full max-w-md h-full bg-white z-[70] shadow-2xl flex flex-col cart-panel ${cart.length === 0 ? 'is-empty' : ''}`}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Keranjang Belanja"
               >
                 <div className="p-6 border-b border-gray-100 flex justify-between items-center">
                   <h2 className="text-xl font-bold">Keranjang Belanja</h2>
@@ -746,11 +805,11 @@ export default function App() {
                     cart.map(item => (
                       <div key={item.id} className="flex items-center gap-4 group">
                         <div className="w-20 h-20 shrink-0 overflow-hidden rounded-xl border border-gray-100">
-                          <img src={item.image} className="w-full h-full object-cover" />
+                          <ProductPhoto product={item} className="w-full h-full object-cover" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="font-bold text-sm truncate">{item.name}</h4>
-                          <p className="text-[#D4AF37] text-sm font-serif font-bold">Rp {item.price.toLocaleString('id-ID')}</p>
+                          <p className="text-[#D4AF37] text-sm font-serif font-bold">{displayPrice(item)} /{unit(item)}</p>
                           <div className="flex items-center gap-3 mt-3">
                             <button
                               onClick={() => updateQuantity(item.id, -1)}
@@ -803,7 +862,7 @@ export default function App() {
                         className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20 transition-all"
                       ></textarea>
                     </div>
-                    <p className="text-[10px] text-gray-400 italic">*Admin akan menghitungkan ongkir berdasarkan berat total pesanan Anda.</p>
+                    <p className="text-[10px] text-gray-400 italic">Ongkir dan ketersediaan dikonfirmasi lewat WhatsApp. Keranjang tetap tersimpan.</p>
                     <button
                       type="submit"
                       disabled={cart.length === 0}
@@ -837,17 +896,17 @@ export default function App() {
                 exit={{ opacity: 0, scale: 0.9, y: 20 }}
                 className="fixed inset-0 z-[90] flex items-center justify-center p-4 pointer-events-none"
               >
-                <div className="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl relative pointer-events-auto">
+                <div className="product-modal bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl shadow-2xl relative pointer-events-auto">
                   <button
                     onClick={() => setSelectedProduct(null)}
                     className="absolute top-6 right-6 p-2 bg-white/80 backdrop-blur-md rounded-full text-[#1A1A1A] hover:bg-[#D4AF37] hover:text-white transition-all z-10 shadow-lg"
                   >
                     <X size={20} />
                   </button>
-                  <div className="p-8 md:p-12">
-                    <div className="grid md:grid-cols-2 gap-12">
-                      <div className="relative h-80 md:h-full min-h-[350px] rounded-2xl overflow-hidden shadow-inner">
-                        <img src={selectedProduct.image} alt={selectedProduct.name} className="absolute inset-0 w-full h-full object-cover" />
+                  <div className="product-modal-inner p-8 md:p-12">
+                    <div className="product-modal-grid grid md:grid-cols-2 gap-12">
+                      <div className="product-modal-photo relative h-80 md:h-full min-h-[350px] rounded-2xl overflow-hidden shadow-inner">
+                        <ProductPhoto product={selectedProduct} className="absolute inset-0 w-full h-full object-cover" />
                         {selectedProduct.bestSeller && (
                           <span className="absolute top-4 left-4 bg-[#D4AF37] text-white text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wider shadow-lg">
                             Best Seller
@@ -857,15 +916,16 @@ export default function App() {
                       <div className="flex flex-col justify-center">
                         <p className="text-[10px] text-[#D4AF37] font-black uppercase tracking-[0.3em] mb-4">{selectedProduct.category}</p>
                         <h2 className="text-3xl md:text-4xl font-bold mb-4 leading-tight">{selectedProduct.name}</h2>
-                        <p className="text-3xl font-serif font-bold text-[#1A1A1A] mb-8">
-                          Rp {selectedProduct.price.toLocaleString('id-ID')}
-                          <span className="text-sm font-sans text-gray-400 font-normal ml-1">/m²</span>
+                        <p className="product-modal-price text-3xl font-serif font-bold text-[#1A1A1A] mb-8">
+                          {displayPrice(selectedProduct)}
+                          {numericPrice(selectedProduct) && <span className="text-sm font-sans text-gray-400 font-normal ml-1">/{unit(selectedProduct)}</span>}
                         </p>
-                        <div className="prose prose-sm text-gray-500 mb-10 leading-relaxed">
+                        <p className="text-sm text-gray-500 mb-4">Ukuran: <strong className="text-gray-800">{selectedProduct.size}</strong></p>
+                        <div className="product-modal-description prose prose-sm text-gray-500 mb-10 leading-relaxed">
                           <p>{selectedProduct.description}</p>
                         </div>
                         <div className="flex flex-col sm:flex-row gap-4">
-                          <button
+                          {numericPrice(selectedProduct) && <button
                             onClick={() => {
                               addToCart(selectedProduct);
                               setSelectedProduct(null);
@@ -873,10 +933,11 @@ export default function App() {
                             className="flex-1 bg-[#D4AF37] hover:bg-[#B8962E] text-white py-4 rounded-xl font-bold transition-all shadow-xl shadow-[#D4AF37]/20 flex items-center justify-center gap-2"
                           >
                             <ShoppingCart size={18} className="relative left-0 md:left-4" /> Tambah ke Keranjang
-                          </button>
+                          </button>}
                           <a
-                            href={`https://wa.me/6285364551484?text=Halo Admin, saya ingin bertanya tentang produk: ${selectedProduct.name}`}
+                            href={`https://wa.me/6285364551484?text=${encodeURIComponent('Halo Admin, saya ingin bertanya tentang produk: ' + selectedProduct.name)}`}
                             target="_blank"
+                            rel="noopener noreferrer"
                             className="flex-1 border-2 border-gray-100 hover:border-[#D4AF37] hover:text-[#D4AF37] py-4 rounded-xl font-bold text-center transition-all"
                           >
                             Tanya Admin
@@ -952,12 +1013,12 @@ export default function App() {
         target="_blank"
         rel="noopener noreferrer"
         /* flex, items-center, dan justify-center memastikan gambar di tengah */
-        className="wa-float fixed bottom-8 right-8 bg-[#25D366] text-white w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center shadow-2xl z-50 hover:bg-[#128C7E] transition-colors"
+        className={`wa-float fixed bottom-8 right-8 bg-[#25D366] text-white w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center shadow-2xl z-50 hover:bg-[#128C7E] transition-colors ${footerVisible ? 'wa-footer-hidden' : ''}`}
         title="Hubungi Kami via WhatsApp"
       >
         {/* Mengganti SVG dengan IMG */}
         <img
-          src="/logo/whatsapp-icon-free-png.webp" // Ganti dengan path logo WhatsApp Anda
+          src={asset('/logo/whatsapp-icon-free-png.webp')}
           alt="WhatsApp"
           className="w-8 h-8 md:w-10 md:h-10 object-contain"
         />

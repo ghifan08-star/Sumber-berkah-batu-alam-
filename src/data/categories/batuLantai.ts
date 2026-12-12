@@ -1,10 +1,10 @@
 import { Product } from '../types';
 
 export const batuLantaiProducts: Product[] = [
-    { id: 148, name: "Bintik Bakar 3cm 30 X 60", category: "Batu Lantai", price: 260000, image: "/logo/produk/batu-lantai/Bintik Bakar 3cm 30 X 60.png", bestSeller: false, description: "Batu alam lantai tahan lama dan anti-slip.", size: "30cm x 60cm" },
-    { id: 149, name: "Basalto 20 X 20", category: "Batu Lantai", price: 220000, image: "/logo/produk/batu-lantai/Basalto 20 X 20.png", bestSeller: false, description: "Batu alam lantai tahan lama dan anti-slip.", size: "20cm x 20cm" },
-    { id: 150, name: "Bintik Bakar 3cm 20 X 40", category: "Batu Lantai", price: 280000, image: "https://placehold.co/600x600/424242/FFFFFF?text=BL03", bestSeller: false, description: "Batu alam lantai tahan lama dan anti-slip.", size: "20cm x 40cm" },
-    { id: 151, name: "Bintik Bakar 3cm 20 X 20", category: "Batu Lantai", price: 280000, image: "/logo/produk/Batu-Dinding2/Bintik Bakar 3cm 20 x 20.jpg", bestSeller: false, description: "Batu alam lantai tahan lama dan anti-slip.", size: "20cm x 20cm" },
+    { id: 233, name: "Bintik Bakar 3cm 30 X 60", category: "Batu Lantai", price: 260000, image: "/logo/produk/batu-lantai/Bintik Bakar 3cm 30 X 60.png", bestSeller: false, description: "Batu alam lantai tahan lama dan anti-slip.", size: "30cm x 60cm" },
+    { id: 234, name: "Basalto 20 X 20", category: "Batu Lantai", price: 220000, image: "/logo/produk/batu-lantai/Basalto 20 X 20.png", bestSeller: false, description: "Batu alam lantai tahan lama dan anti-slip.", size: "20cm x 20cm" },
+    { id: 235, name: "Bintik Bakar 3cm 20 X 40", category: "Batu Lantai", price: 280000, image: "https://placehold.co/600x600/424242/FFFFFF?text=BL03", bestSeller: false, description: "Batu alam lantai tahan lama dan anti-slip.", size: "20cm x 40cm" },
+    { id: 236, name: "Bintik Bakar 3cm 20 X 20", category: "Batu Lantai", price: 280000, image: "/logo/produk/Batu-Dinding2/Bintik Bakar 3cm 20 x 20.jpg", bestSeller: false, description: "Batu alam lantai tahan lama dan anti-slip.", size: "20cm x 20cm" },
     { id: 152, name: "Bintik Bakar 30 X 60", category: "Batu Lantai", price: 180000, image: "https://placehold.co/600x600/424242/FFFFFF?text=BL05", bestSeller: false, description: "Batu alam lantai tahan lama dan anti-slip.", size: "30cm x 60cm" },
     { id: 153, name: "Bintik Bakar 30 X 0", category: "Batu Lantai", price: 165000, image: "https://placehold.co/600x600/424242/FFFFFF?text=BL1106", bestSeller: false, description: "Batu alam lantai tahan lama dan anti-slip.", size: "30cm x 30cm" },
     { id: 154, name: "Bintik Bakar 20 X 40", category: "Batu Lantai", price: 155000, image: "https://placehold.co/600x600/424242/FFFFFF?text=BL1107", bestSeller: false, description: "Batu alam lantai tahan lama dan anti-slip.", size: "20cm x 40cm" },
