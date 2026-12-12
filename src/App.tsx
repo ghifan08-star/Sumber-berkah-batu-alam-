@@ -246,7 +246,7 @@ export default function App() {
       {/* Navbar */}
       <nav aria-label="Navigasi utama" className={`site-top-nav fixed z-50 transition-all duration-300 ${isScrolled ? 'is-scrolled' : ''}`}>
         <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8 w-full">
-          <div className={`flex justify-between items-center transition-all duration-300 transform-gpu ${isScrolled ? 'h-16 md:h-20' : 'h-20 md:h-24'}`}>
+          <div className={`flex justify-between items-center transition-all duration-300 transform-gpu ${isScrolled ? 'h-14 md:h-16' : 'h-20 md:h-24'}`}>
             <div className="flex items-center">
               <a href="#beranda" className="flex items-center gap-2 md:gap-3 group">
                 <div className="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center transition-transform group-hover:scale-110">
@@ -262,15 +262,14 @@ export default function App() {
               </a>
             </div>
 
-            <div className={`desktop-nav hidden md:flex items-center space-x-10 font-bold text-xs uppercase tracking-[0.2em] transition-colors ${isScrolled ? 'text-[#1A1A1A]' : 'text-white'}`}>
+            <div className={`desktop-nav hidden md:flex items-center gap-1 font-bold text-xs uppercase tracking-[0.2em] transition-colors ${isScrolled ? 'text-[#1A1A1A]' : 'text-white'}`}>
               {['Beranda', 'Tentang', 'Katalog', 'Galeri', 'Artikel', 'Lokasi'].map((item) => (
                 <a
                   key={item}
                   href={`#${item.toLowerCase()}`}
-                  className="hover:text-[#D4AF37] transition-colors relative group"
+                  className="nav-link"
                 >
-                  {item}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#D4AF37] transition-all group-hover:w-full"></span>
+                  <span>{item}</span>
                 </a>
               ))}
             </div>
@@ -359,7 +358,7 @@ export default function App() {
       </section>
 
       {/* Tentang Kami */}
-      <section id="tentang" data-aos="fade-right" className="py-24 px-4 overflow-hidden bg-white">
+      <section id="tentang" className="about-bridge py-24 px-4 overflow-hidden bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="grid md:grid-cols-2 gap-16 items-center">
             <motion.div
