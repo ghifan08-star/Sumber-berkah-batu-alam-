@@ -9,6 +9,7 @@ import {
   MapPin,
   Phone,
   ArrowRight,
+  ArrowLeftRight,
   ChevronRight,
   Plus,
   Minus,
@@ -492,7 +493,8 @@ export default function App() {
             </div>
           </div>
 
-          <p className="text-center text-sm text-gray-500 mb-8" aria-live="polite">{filteredProducts.length} produk ditemukan{currentFilter !== 'Semua' ? ` di ${currentFilter}` : ''}</p>
+          <p className="catalog-result-count text-center text-sm text-gray-500 mb-8" aria-live="polite">{filteredProducts.length} produk ditemukan{currentFilter !== 'Semua' ? ` di ${currentFilter}` : ''}</p>
+          <p className="mobile-compare-guide"><ArrowLeftRight size={15} aria-hidden="true" /> Ketuk ikon ini untuk membandingkan hingga 3 produk.</p>
           {filteredProducts.length === 0 && <div className="text-center bg-white rounded-3xl px-6 py-12 mb-8"><h3 className="text-xl font-bold mb-2">Belum ada produk yang cocok</h3><p className="text-gray-500 mb-5">Coba kata lain atau lihat semua kategori.</p><button className="text-[#B8962E] font-bold" onClick={() => { setCurrentFilter('Semua'); setSearchQuery(''); }}>Lihat semua produk</button></div>}
           <motion.div
             layout
@@ -525,10 +527,12 @@ export default function App() {
                       {displayPrice(p)}
                       {numericPrice(p) && <span className="text-xs font-sans text-gray-400 font-normal ml-1">/{unit(p)}</span>}
                     </p>
+                    <div className="shop-card-actions">
                     <button className="card-cart-button" aria-label={numericPrice(p) ? `Tambah ${p.name} ke keranjang` : `Tanya harga ${p.name}`} onClick={e => { e.stopPropagation(); if (numericPrice(p)) addToCart(p); else setSelectedProduct(p); }}>
-                      <ShoppingCart size={16} aria-hidden="true" /><span>{numericPrice(p) ? 'Tambah ke keranjang' : 'Tanya harga'}</span>
+                      <ShoppingCart size={16} aria-hidden="true" /><span className="cart-label-desktop">{numericPrice(p) ? 'Tambah ke keranjang' : 'Tanya harga'}</span><span className="cart-label-mobile">{numericPrice(p) ? '+ Keranjang' : 'Tanya harga'}</span>
                     </button>
-                    <button className="compare-pick" aria-pressed={compareIds.includes(p.id)} onClick={e => { e.stopPropagation(); toggleCompare(p.id); }}>{compareIds.includes(p.id) ? '✓ Dipilih' : '+ Bandingkan'}</button>
+                    <button className="compare-pick" aria-label={`${compareIds.includes(p.id) ? 'Hapus' : 'Pilih'} ${p.name} untuk perbandingan`} title="Bandingkan produk" aria-pressed={compareIds.includes(p.id)} onClick={e => { e.stopPropagation(); toggleCompare(p.id); }}><ArrowLeftRight className="compare-mobile-icon" size={18} aria-hidden="true" /><span className="compare-label">{compareIds.includes(p.id) ? '✓ Dipilih' : '+ Bandingkan'}</span></button>
+                    </div>
                   </div>
                 </motion.div>
               ))}
