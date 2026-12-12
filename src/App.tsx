@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { productsData, Product } from './data/products';
 import AOS from 'aos';
+import { CompareProducts, ZoomPhoto } from './ProductTools';
 import 'aos/dist/aos.css';
 
 interface CartItem extends Product {
@@ -76,7 +77,7 @@ export default function App() {
   });
   const [searchQuery, setSearchQuery] = useState('');
   const [displayCount, setDisplayCount] = useState(16);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(() => productsData.find(p => String(p.id) === new URLSearchParams(window.location.search).get('produk')) ?? null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [notification, setNotification] = useState<string | null>(null);
@@ -85,15 +86,43 @@ export default function App() {
   const [heroCategory, setHeroCategory] = useState(0);
   const [activeSection, setActiveSection] = useState('beranda');
 
+  const [compareIds, setCompareIds] = useState<number[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [zoomProduct, setZoomProduct] = useState<Product | null>(null);
+  const [shareFallback, setShareFallback] = useState('');
+  const comparedProducts = compareIds.map(id => productsData.find(p => p.id === id)!).filter(Boolean);
+  const toggleCompare = (id: number) => {
+    if (compareIds.includes(id)) { setCompareIds(old => old.filter(value => value !== id)); return; }
+    if (compareIds.length >= 3) { showToast('Maksimal 3 produk. Hapus salah satu pilihan dahulu.'); return; }
+    setCompareIds(old => [...old, id]);
+  };
+  const productLink = (p: Product) => {
+    const url = new URL(window.location.href); url.search = ''; url.searchParams.set('produk', String(p.id)); url.hash = 'katalog'; return url.href;
+  };
+  const shareProduct = async (p: Product) => {
+    try { await navigator.clipboard.writeText(productLink(p)); showToast('Tautan produk disalin.'); }
+    catch { setShareFallback(productLink(p)); }
+  };
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (selectedProduct) url.searchParams.set('produk', String(selectedProduct.id)); else url.searchParams.delete('produk');
+    window.history.replaceState(null, '', url);
+    setShareFallback('');
+  }, [selectedProduct]);
+  useEffect(() => {
+    const sync = () => setSelectedProduct(productsData.find(p => String(p.id) === new URLSearchParams(window.location.search).get('produk')) ?? null);
+    window.addEventListener('popstate', sync); return () => window.removeEventListener('popstate', sync);
+  }, []);
+
   // Persistence
   useEffect(() => {
     localStorage.setItem('sbba_cart', JSON.stringify(cart));
   }, [cart]);
 
   useEffect(() => {
-    document.body.classList.toggle('sbba-modal-open', isCartOpen || selectedProduct !== null || lightbox !== null);
+    document.body.classList.toggle('sbba-modal-open', isCartOpen || selectedProduct !== null || lightbox !== null || compareOpen || zoomProduct !== null);
     return () => document.body.classList.remove('sbba-modal-open');
-  }, [isCartOpen, selectedProduct, lightbox]);
+  }, [isCartOpen, selectedProduct, lightbox, compareOpen, zoomProduct]);
 
   useEffect(() => {
     const footer = document.querySelector('footer');
@@ -467,7 +496,7 @@ export default function App() {
           {filteredProducts.length === 0 && <div className="text-center bg-white rounded-3xl px-6 py-12 mb-8"><h3 className="text-xl font-bold mb-2">Belum ada produk yang cocok</h3><p className="text-gray-500 mb-5">Coba kata lain atau lihat semua kategori.</p><button className="text-[#B8962E] font-bold" onClick={() => { setCurrentFilter('Semua'); setSearchQuery(''); }}>Lihat semua produk</button></div>}
           <motion.div
             layout
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"
+            className="shop-product-grid"
           >
             <AnimatePresence mode="popLayout">
               {displayedProducts.map((p) => (
@@ -477,10 +506,10 @@ export default function App() {
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
-                  className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all group cursor-pointer border border-gray-50"
+                  className="shop-product-card bg-white rounded-2xl overflow-hidden transition-all group border border-gray-100"
                   onClick={() => setSelectedProduct(p)}
                 >
-                  <div className="relative overflow-hidden h-64">
+                  <div className="shop-card-photo relative overflow-hidden">
                     <ProductPhoto product={p} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                     {p.bestSeller && (
                       <span className="absolute top-4 left-4 bg-[#D4AF37] text-white text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wider shadow-lg">
@@ -500,19 +529,21 @@ export default function App() {
                       </button> : <span className="bg-white rounded-full px-5 py-2 text-sm font-bold">Tanya harga di detail</span>}
                     </div>
                   </div>
-                  <div className="p-6">
+                  <div className="shop-card-info">
                     <p className="text-[10px] text-[#D4AF37] font-black uppercase tracking-widest mb-2">{p.category}</p>
-                    <h3 className="text-lg font-bold mb-3 line-clamp-1">{p.name}</h3>
+                    <h3 className="shop-card-name"><a href={productLink(p)} onClick={e => { e.preventDefault(); e.stopPropagation(); setSelectedProduct(p); }}>{p.name}</a></h3>
                     <p className="text-xl font-serif font-bold text-[#1A1A1A]">
                       {displayPrice(p)}
                       {numericPrice(p) && <span className="text-xs font-sans text-gray-400 font-normal ml-1">/{unit(p)}</span>}
                     </p>
+                    <button className="compare-pick" aria-pressed={compareIds.includes(p.id)} onClick={e => { e.stopPropagation(); toggleCompare(p.id); }}>{compareIds.includes(p.id) ? '✓ Dipilih' : '+ Bandingkan'}</button>
                   </div>
                 </motion.div>
               ))}
             </AnimatePresence>
           </motion.div>
 
+          {compareIds.length > 0 && <div className="compare-tray"><span>{compareIds.length}/3 produk dipilih</span><button disabled={compareIds.length < 2} onClick={() => setCompareOpen(true)}>Bandingkan</button><button onClick={() => setCompareIds([])}>Reset</button></div>}
           {displayCount < filteredProducts.length && (
             <div className="text-center mt-16">
               <button
@@ -887,6 +918,8 @@ export default function App() {
         }
       </AnimatePresence >
 
+      {zoomProduct && <ZoomPhoto product={zoomProduct} close={() => setZoomProduct(null)} />}
+      {compareOpen && <CompareProducts products={comparedProducts} close={() => setCompareOpen(false)} remove={id => { const remaining = compareIds.filter(value => value !== id); setCompareIds(remaining); if (!remaining.length) setCompareOpen(false); }} view={p => { setCompareOpen(false); setSelectedProduct(p); }} />}
       {/* Product Modal */}
       <AnimatePresence>
         {
@@ -915,7 +948,8 @@ export default function App() {
                   <div className="product-modal-inner p-8 md:p-12">
                     <div className="product-modal-grid grid md:grid-cols-2 gap-12">
                       <div className="product-modal-photo relative h-80 md:h-full min-h-[350px] rounded-2xl overflow-hidden shadow-inner">
-                        <ProductPhoto product={selectedProduct} className="absolute inset-0 w-full h-full object-cover" />
+                        <ProductPhoto product={selectedProduct} className="absolute inset-0 w-full h-full object-contain" />
+                        {!selectedProduct.image.includes('placehold.co') && <button className="zoom-launch" onClick={() => setZoomProduct(selectedProduct)}>⊕ Perbesar foto</button>}
                         {selectedProduct.bestSeller && (
                           <span className="absolute top-4 left-4 bg-[#D4AF37] text-white text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-wider shadow-lg">
                             Best Seller
@@ -933,6 +967,8 @@ export default function App() {
                         <div className="product-modal-description prose prose-sm text-gray-500 mb-10 leading-relaxed">
                           <p>{selectedProduct.description}</p>
                         </div>
+                        <div className="product-tools"><button onClick={() => shareProduct(selectedProduct)}>Salin tautan produk</button><button aria-pressed={compareIds.includes(selectedProduct.id)} onClick={() => toggleCompare(selectedProduct.id)}>{compareIds.includes(selectedProduct.id) ? '✓ Dipilih untuk dibandingkan' : '+ Bandingkan'}</button></div>
+                        {shareFallback && <label className="share-fallback">Salin alamat ini<input readOnly value={shareFallback} onFocus={e => e.target.select()} /></label>}
                         <div className="flex flex-col sm:flex-row gap-4">
                           {numericPrice(selectedProduct) && <button
                             onClick={() => {
