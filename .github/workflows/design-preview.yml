@@ -41,7 +41,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/design/concepts-review'
     environment:
-      name: design-preview
+      name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
@@ -56,7 +56,8 @@ jobs:
         run: |
           set -euo pipefail
           site='https://ghifan08-star.github.io/Sumber-berkah-batu-alam-'
-          curl --fail --location --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors "$site/" | grep -q 'Tiga arah desain untuk dipilih'
+          curl --fail --location --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors --output /tmp/preview-index.html "$site/"
+          grep -q 'Tiga arah desain untuk dipilih' /tmp/preview-index.html
           for path in concept-A.html concept-B.html concept-C.html logo/produk/gallery/sumber-berkah-batu-alam-home.jpg; do
             curl --fail --location --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors --output /dev/null "$site/$path"
           done
