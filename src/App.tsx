@@ -12,7 +12,11 @@ import {
   ChevronRight,
   Plus,
   Minus,
-  Trash2
+  Trash2,
+  Home,
+  Grid2X2,
+  Images,
+  MessageCircle
 } from 'lucide-react';
 import { productsData, Product } from './data/products';
 import AOS from 'aos';
@@ -27,6 +31,11 @@ const unit = (product: Product) => product.category === 'Koral & Taman' ? 'kg' :
 const numericPrice = (product: Product) => typeof product.price === 'number' && Number.isFinite(product.price);
 const displayPrice = (product: Product) => numericPrice(product)
   ? `Rp ${(product.price as number).toLocaleString('id-ID')}` : String(product.price);
+const heroCategories = [
+  { label: 'Untuk dinding', category: 'Batu Dinding' },
+  { label: 'Untuk lantai', category: 'Batu Lantai' },
+  { label: 'Untuk taman', category: 'Koral & Taman' },
+];
 
 function ProductPhoto({ product, className }: { product: Product; className: string }) {
   const [failed, setFailed] = useState(false);
@@ -65,6 +74,8 @@ export default function App() {
   const [notification, setNotification] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<{ image: string; title: string; desc: string } | null>(null);
   const [footerVisible, setFooterVisible] = useState(false);
+  const [heroCategory, setHeroCategory] = useState(0);
+  const [activeSection, setActiveSection] = useState('beranda');
 
   // Persistence
   useEffect(() => {
@@ -82,6 +93,32 @@ export default function App() {
     const observer = new IntersectionObserver(([entry]) => setFooterVisible(entry.isIntersecting));
     observer.observe(footer);
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setInterval(() => setHeroCategory(current => (current + 1) % heroCategories.length), 3800);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const sections = [...document.querySelectorAll<HTMLElement>('main section[id]')];
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const line = window.innerHeight * .44;
+        const current = sections.find(section => {
+          const box = section.getBoundingClientRect();
+          return box.top <= line && box.bottom > line;
+        });
+        if (current) setActiveSection(current.id);
+      });
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
   }, []);
 
   // Scroll effects
@@ -124,6 +161,14 @@ export default function App() {
   const displayedProducts = useMemo(() => {
     return filteredProducts.slice(0, displayCount);
   }, [filteredProducts, displayCount]);
+
+  const jumpToCategory = (index: number) => {
+    setHeroCategory(index);
+    setCurrentFilter(heroCategories[index].category);
+    setDisplayCount(16);
+    setIsMobileMenuOpen(false);
+    document.getElementById('katalog')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   // Cart Actions
   const addToCart = (product: Product) => {
@@ -199,7 +244,7 @@ export default function App() {
       />
 
       {/* Navbar */}
-      <nav className={`fixed top-0 left-0 right-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-lg' : 'bg-transparent'}`}>
+      <nav aria-label="Navigasi utama" className={`site-top-nav fixed z-50 transition-all duration-300 ${isScrolled ? 'is-scrolled' : ''}`}>
         <div className="max-w-7xl mx-auto px-6 sm:px-6 lg:px-8 w-full">
           <div className={`flex justify-between items-center transition-all duration-300 transform-gpu ${isScrolled ? 'h-16 md:h-20' : 'h-20 md:h-24'}`}>
             <div className="flex items-center">
@@ -217,7 +262,7 @@ export default function App() {
               </a>
             </div>
 
-            <div className={`hidden md:flex items-center space-x-10 font-bold text-xs uppercase tracking-[0.2em] transition-colors ${isScrolled ? 'text-[#1A1A1A]' : 'text-white'}`}>
+            <div className={`desktop-nav hidden md:flex items-center space-x-10 font-bold text-xs uppercase tracking-[0.2em] transition-colors ${isScrolled ? 'text-[#1A1A1A]' : 'text-white'}`}>
               {['Beranda', 'Tentang', 'Katalog', 'Galeri', 'Artikel', 'Lokasi'].map((item) => (
                 <a
                   key={item}
@@ -233,7 +278,8 @@ export default function App() {
             <div className="flex items-center gap-2 md:gap-4">
               <button
                 onClick={() => setIsCartOpen(true)}
-                className={`relative p-3 rounded-xl backdrop-blur-md border transition-all group flex items-center justify-center ${isScrolled
+                aria-label={`Buka keranjang, ${cartCount} item`}
+                className={`top-cart-button relative p-3 rounded-xl backdrop-blur-md border transition-all group flex items-center justify-center ${isScrolled
                   ? 'bg-black/5 border-black/5 text-[#1A1A1A] hover:bg-[#D4AF37] hover:text-white'
                   : 'bg-white/10 border-white/20 text-white hover:bg-[#D4AF37] hover:border-[#D4AF37]'
                   }`}
@@ -253,8 +299,10 @@ export default function App() {
                 </AnimatePresence>
               </button>
               <button
-                className={`md:hidden p-2 transition-colors ${isScrolled ? 'text-[#1A1A1A]' : 'text-white'}`}
+                className={`top-menu-trigger md:hidden p-2 transition-colors ${isScrolled ? 'text-[#1A1A1A]' : 'text-white'}`}
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                aria-label={isMobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
+                aria-expanded={isMobileMenuOpen}
               >
                 {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
               </button>
@@ -269,7 +317,7 @@ export default function App() {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="absolute top-full right-6 w-48 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden md:hidden"
+              className="mobile-top-menu absolute top-full right-6 w-48 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden md:hidden"
             >
               {['Beranda', 'Tentang', 'Katalog', 'Galeri', 'Artikel', 'Lokasi'].map((item) => (
                 <a
@@ -286,52 +334,27 @@ export default function App() {
         </AnimatePresence>
       </nav>
 
+      <main>
       {/* Hero Section */}
-      <section id="beranda" data-aos="fade-up" className="relative h-screen flex items-center justify-center px-4 overflow-hidden">
-        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${asset('/logo/sumber-berkah-batu-alam.webp')})` }}>
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"></div>
-        </div>
-        <div className="relative z-10 max-w-4xl text-center text-white">
-          <motion.h4
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-[#D4AF37] uppercase tracking-[0.4em] font-bold mb-6 text-sm"
-          >
-            Pilihan Batu Alam
-          </motion.h4>
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="text-5xl md:text-7xl font-black mb-8 leading-tight tracking-tight"
-          >
-            Keindahan Abadi <br /> <span className="text-[#D4AF37]">Batu Alam</span> Pilihan
+      <section id="beranda" className="hero-revised relative flex items-center justify-center px-4 overflow-hidden">
+        <div className="hero-revised-image absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${asset('/logo/sumber-berkah-batu-alam.webp')})` }} />
+        <div className="hero-revised-shade absolute inset-0" />
+        <div className="hero-revised-content relative z-10 max-w-4xl text-center text-white">
+          <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="hero-eyebrow">PILIHAN BATU ALAM</motion.p>
+          <motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .12 }} className="hero-title">
+            Keindahan <span>batu alam</span> untuk ruang Anda.
           </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.4 }}
-            className="text-lg md:text-xl mb-12 text-white/90 font-medium max-w-2xl mx-auto leading-relaxed"
-          >
-            Menghadirkan karakter unik dan kemewahan alami pada setiap sudut hunian Anda. Pilihan terbaik untuk dinding, lantai, dan dekorasi arsitektur modern.
+          <motion.p initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .22 }} className="hero-summary">
+            Jelajahi batu untuk dinding, lantai, dan taman. Lihat foto, ukuran, dan harga sebelum memilih.
           </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.6 }}
-            className="flex flex-col sm:flex-row gap-5 justify-center items-center"
-          >
-            <a href="#katalog" className="bg-[#D4AF37] hover:bg-[#B8962E] text-white px-10 py-4 rounded-full font-bold transition-all transform hover:scale-105 shadow-xl shadow-[#D4AF37]/20">
-              Jelajahi Koleksi
-            </a>
-            <a href="https://wa.me/6285364551484" target="_blank" rel="noopener noreferrer" className="bg-white/10 backdrop-blur-md border border-white/30 hover:bg-white/20 text-white px-10 py-4 rounded-full font-bold transition-all">
-              Tanya lewat WhatsApp
-            </a>
+          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .32 }} className="hero-actions">
+            <a href="#katalog" className="hero-primary">Jelajahi katalog <ArrowRight size={18} /></a>
+            <a href="https://wa.me/6285364551484" target="_blank" rel="noopener noreferrer" className="hero-secondary">Tanya lewat WhatsApp</a>
           </motion.div>
+          <div className="hero-discover" aria-label="Jelajahi menurut penggunaan">
+            <div className="hero-discover-label"><span>JELAJAHI MATERIAL</span><AnimatePresence mode="wait"><motion.button key={heroCategory} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -7 }} transition={{ duration: .28 }} onClick={() => jumpToCategory(heroCategory)}>{heroCategories[heroCategory].label} <ArrowRight size={14} /></motion.button></AnimatePresence></div>
+            <div className="hero-category-options">{heroCategories.map((item, index) => <button key={item.category} className={heroCategory === index ? 'is-active' : ''} aria-pressed={heroCategory === index} onClick={() => jumpToCategory(index)}>{item.category}</button>)}</div>
+          </div>
         </div>
       </section>
 
@@ -668,6 +691,8 @@ export default function App() {
         </div>
       </section>
 
+      </main>
+
       {/* Footer */}
       < footer className="bg-[#1A1A1A] text-white pt-24 pb-12 px-4" >
         <div className="max-w-7xl mx-auto">
@@ -727,6 +752,14 @@ export default function App() {
           </div>
         </div>
       </footer >
+
+      <nav className="mobile-bottom-nav" aria-label="Navigasi bawah HP">
+        <a href="#beranda" className={activeSection === 'beranda' ? 'is-active' : ''} aria-current={activeSection === 'beranda' ? 'location' : undefined} onClick={() => setIsMobileMenuOpen(false)}><Home size={20} /><span>Beranda</span></a>
+        <a href="#katalog" className={activeSection === 'katalog' ? 'is-active' : ''} aria-current={activeSection === 'katalog' ? 'location' : undefined} onClick={() => setIsMobileMenuOpen(false)}><Grid2X2 size={20} /><span>Katalog</span></a>
+        <a href="#galeri" className={activeSection === 'galeri' ? 'is-active' : ''} aria-current={activeSection === 'galeri' ? 'location' : undefined} onClick={() => setIsMobileMenuOpen(false)}><Images size={20} /><span>Galeri</span></a>
+        <a href="https://wa.me/6285364551484" target="_blank" rel="noopener noreferrer" aria-label="Hubungi lewat WhatsApp"><MessageCircle size={20} /><span>Chat</span></a>
+        <button onClick={() => { setIsMobileMenuOpen(false); setIsCartOpen(true); }} aria-label={`Buka keranjang, ${cartCount} item`}><span className="mobile-cart-icon"><ShoppingCart size={20} />{cartCount > 0 && <b>{cartCount}</b>}</span><span>Keranjang</span></button>
+      </nav>
 
       {/* Cart Sidebar */}
       <AnimatePresence>
