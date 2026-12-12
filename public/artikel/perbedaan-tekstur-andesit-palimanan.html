@@ -11,45 +11,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Playfair+Display:wght@700;900&display=swap"
         rel="stylesheet">
-
-    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            gold: '#D4AF37',
-                            goldDark: '#B8962E',
-                            dark: '#1A1A1A',
-                            light: '#FDFDFD'
-                        }
-                    },
-                    fontFamily: {
-                        serif: ['Playfair Display', 'serif'],
-                        sans: ['Plus Jakarta Sans', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style type="text/tailwindcss">
-        @layer base {
-            body { @apply bg-brand-light text-brand-dark font-sans antialiased; }
-            /* Mengunci ukuran logo secara paksa agar tidak meledak */
-            .logo-img { width: 40px !important; height: 40px !important; min-width: 40px; }
-            .wa-icon { width: 24px !important; height: 24px !important; }
-        }
-        .prose img { @apply rounded-[2rem] shadow-xl w-full h-auto; }
-        .article-gradient {
-            background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(249,249,249,1) 100%);
-        }
-        /* Style Tabel Custom agar rapi di Mobile */
-        table { @apply w-full border-collapse my-8 border border-gray-100 rounded-xl overflow-hidden shadow-sm; }
-        th { @apply bg-brand-gold/10 text-brand-dark font-bold p-4 text-left border-b border-gray-100; }
-        td { @apply p-4 border-b border-gray-50 text-gray-600; }
-    </style>
+    <link rel="stylesheet" href="./article-base.css" />
     <link rel="stylesheet" href="./article-theme.css" />
 </head>
 

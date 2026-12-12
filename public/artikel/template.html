@@ -13,35 +13,8 @@
         rel="stylesheet">
 
     <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            gold: '#D4AF37',
-                            dark: '#1A1A1A',
-                            light: '#F9F9F9'
-                        }
-                    },
-                    fontFamily: {
-                        serif: ['Playfair Display', 'serif'],
-                        sans: ['Outfit', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style type="text/tailwindcss">
-        @layer base {
-            body { @apply bg-brand-light text-brand-dark font-sans; }
-            h1, h2, h3, h4 { @apply font-serif; }
-        }
-        .prose h2, .prose h3 { @apply font-serif font-bold text-brand-dark; }
-    </style>
     <!-- Tailwind Typography Plugin -->
-    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <link rel="stylesheet" href="./article-base.css" />
     <link rel="stylesheet" href="./article-theme.css" />
 </head>
 
